@@ -8,15 +8,22 @@ const {existsSync}=require('node:fs')
 function placement(display,gap){
   const area=display.workArea
   const bottom=display.bounds.y+display.bounds.height
-  const width=gap && Math.floor(Math.min(326,gap.width-16))
-  if(gap && width>=148 && gap.height>=29 && gap.height<=106 &&
+  const width=gap && Math.floor(Math.min(162,gap.width-16))
+  if(gap && width>=114 && gap.height>=29 && gap.height<=106 &&
     Math.abs(bottom-gap.y-gap.height)<=3 && bottom-area.y-area.height>=25){
-    const height=Math.min(40,gap.height-4)
+    const height=Math.min(32,gap.height-4)
     return {x:Math.floor(gap.x+gap.width-width-8),y:Math.round(gap.y+(gap.height-height)/2),width,height}
   }
-  return {x:area.x+area.width-334,y:area.y+area.height-46,width:326,height:40}
+  return {x:area.x+area.width-170,y:area.y+area.height-38,width:162,height:32}
 }
 
+function capsule(width,height){
+  const r=height/2
+  return Array.from({length:height},(_,y)=>{
+    const x=Math.round(r-Math.sqrt(r*r-(y+.5-r)**2))
+    return {x,y,width:width-2*x,height:1}
+  })
+}
 function attach(win,screen){
   const exe=join(__dirname,'bar-metrics.exe')
   const child=spawn(existsSync(exe)?exe:join(__dirname,'dist','bar-metrics.exe'),[],{windowsHide:true})
@@ -27,7 +34,9 @@ function attach(win,screen){
     if(line==='fullscreen')return win.hide()
     const [x,y,right,bottom,covered]=line.split(' ').map(Number)
     const gap=right>x && bottom>y ? screen.screenToDipRect(null,{x,y,width:right-x,height:bottom-y}):null
-    win.setBounds(placement(screen.getPrimaryDisplay(),gap))
+    const rect=placement(screen.getPrimaryDisplay(),gap)
+    win.setBounds(rect)
+    win.setShape(capsule(rect.width,rect.height))
     // On Windows a hidden window can lose its topmost flag when shown.
     if(!win.isVisible())win.showInactive()
     if(!win.isAlwaysOnTop()||covered){
@@ -46,6 +55,7 @@ function attach(win,screen){
     closed=true
     clearTimeout(timer)
     screen.off('display-metrics-changed',relayout)
+    if(!win.isDestroyed())win.setShape([])
     lines.close()
     child.stdin.end()
   }

@@ -8,3 +8,4 @@ inspect.cjs
 *.tmp
 /Beatloop.exe
 .playwright-mcp/
+/Плеер/

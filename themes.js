@@ -59,7 +59,7 @@ const themes=(()=>{
     const sample=get('preview')
     decorate(sample,draft)
     picture(sample.querySelector('img'),draft.photo)
-    sample.querySelector('b').textContent=track?.title||'Beatloop'
+    sample.querySelector('b').textContent=track?.title||'osu!wave'
     sample.querySelector('small').textContent=track?.artist||'Мини-плеер'
     sample.querySelector('.sample-speed').textContent=get('miniSpeed').textContent
     get('resetBg').disabled=!draft.photo

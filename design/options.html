@@ -19,7 +19,7 @@ aside{display:flex;gap:25px;padding:0 20px;height:46px;background:#22212c;border
 aside img{width:24px;height:24px}
 aside img:nth-child(2){width:20px;height:20px}
 aside img:last-child{width:16px;height:16px}
-article:nth-of-type(2) h2{font-style:italic;letter-spacing:-2px}
+h2{font-style:normal}
 @media (max-width:740px){main{padding:10px}article,header{grid-template-columns:7% 17% 48% 28%}img{width:54px;height:54px}aside{padding:4px;gap:8px}h2{font-size:26px}p{font-size:12px}}
 </style>
 <main>
@@ -27,13 +27,13 @@ article:nth-of-type(2) h2{font-style:italic;letter-spacing:-2px}
 </main>
 <script>
 const names=[
-  ['Beatloop','Петля в форме буквы b и кнопка Play'],
-  ['Kiai','Вспышка в момент сильной доли'],
-  ['Orbitone','Пластинка и орбита курсора'],
-  ['Mapside','Карта с маршрутом между нотами']
+  ['osu!wave','Звуковая волна и восклицательный знак'],
+  ['osu!mix','Наушники с кнопкой воспроизведения'],
+  ['osu!tunes','Две ноты в цветах osu!lazer'],
+  ['osu!deck','Виниловая пластинка с розовым ободом']
 ]
 names.forEach(([name,caption],i)=>{
-  const icon='<img src="'+name.toLowerCase()+'.svg" alt="'+name+'">'
+  const icon='<img src="'+name.slice(4)+'.svg" alt="'+name+'">'
   document.querySelector('main').insertAdjacentHTML('beforeend','<article><b>0'+(i+1)+'</b>'+icon+'<div><h2>'+name+'</h2><p>'+caption+'</p></div><aside>'+icon.repeat(3)+'</aside></article>')
 })
 </script>

@@ -6,6 +6,7 @@ const join=path.join
 let win,tray,view='full',fullBounds,roots,detachBar
 const library=createLibrary(()=>send('sync'))
 const config=join(app.getPath('userData'),'folders.json')
+const cache=join(app.getPath('userData'),'library-v1.json')
 function logo(){
   return nativeImage.createFromBitmap(require('./mark.cjs')(64),{width:64,height:64})
 }
@@ -43,7 +44,7 @@ function send(action){
   if(win && !win.isDestroyed())win.webContents.send('action',action)
 }
 function status(_,label,playing,speed){
-  label=String(label||'Beatloop').slice(0,120)
+  label=String(label||'osu!wave').slice(0,120)
   tray.setToolTip(label)
   tray.setContextMenu(Menu.buildFromTemplate([
     {label,enabled:false},
@@ -59,13 +60,16 @@ function status(_,label,playing,speed){
   ]))
 }
 ipcMain.handle('library',async(_,action)=>{
+  if(action==='cache')return library.restore(roots,cache)
   if(action==='add'){
     const result=await dialog.showOpenDialog(win,{title:'Папка Songs или папка с client.realm',properties:['openDirectory']})
     if(result.canceled)return
     roots=[...new Set([...roots,...result.filePaths])]
   }else if(Number.isInteger(action) && action>=0) roots.splice(action,1)
   if(action!=='auto')fs.writeFileSync(config,JSON.stringify(roots))
-  return library.refresh(roots,action==='auto')
+  const result=await library.refresh(roots,action==='auto')
+  if(result && !result.errors.length)await library.save(roots,cache).catch(()=>{})
+  return result
 })
 ipcMain.handle('wallpaper',async()=>{
   const result=await dialog.showOpenDialog(win,{title:'Фон мини-плеера',properties:['openFile'],

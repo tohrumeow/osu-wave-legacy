@@ -2,6 +2,7 @@ const {fork}=require('node:child_process')
 const {join}=require('node:path')
 const {pathToFileURL}=require('node:url')
 const watchLibrary=require('./watch.cjs')
+const fs=require('node:fs/promises')
 
 function readSources(roots){
   return new Promise((resolve,reject)=>{
@@ -36,6 +37,27 @@ function createLibrary(notify,read=readSources,watch=watchLibrary){
       if(sources.has(root))continue
       sources.set(root,{tracks:[],dirty:true,stop:watch(root,invalidate),failures:0})
     }
+  }
+  async function restore(roots,filename){
+    try{
+      const saved=JSON.parse(await fs.readFile(filename,'utf8'))
+      if(closed||JSON.stringify(saved.roots)!==JSON.stringify(roots)||
+         saved.tracks.length!==roots.length||!saved.tracks.every(Array.isArray))return
+      sync(roots)
+      const indexed=new Map()
+      roots.forEach((root,i)=>{
+        const source=sources.get(root)
+        source.tracks=saved.tracks[i]
+        source.errors=[]
+        for(const t of source.tracks)indexed.set(t.audio,t)
+      })
+      if(indexed.size)return {tracks:[...indexed.values()],errors:[],roots}
+    }catch{ /* Missing or incomplete snapshots are replaced by the initial scan. */ }
+  }
+  async function save(roots,filename){
+    const body=JSON.stringify({roots,tracks:roots.map(root=>sources.get(root).tracks)})
+    await fs.writeFile(filename+'.tmp',body)
+    await fs.rename(filename+'.tmp',filename)
   }
   async function refresh(roots,automatic){
     sync(roots)
@@ -75,7 +97,7 @@ function createLibrary(notify,read=readSources,watch=watchLibrary){
     }
     return {tracks:[...merged.values()],errors,roots}
   }
-  return {refresh,close:()=>{closed=true;sync([])}}
+  return {refresh,restore,save,close:()=>{closed=true;sync([])}}
 }
 
 module.exports=createLibrary

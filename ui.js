@@ -227,8 +227,11 @@ document.querySelector('form').onsubmit=async e=>{
 }
 function caption(){
   $('barReturn').title=current?current.title+' — '+current.artist+' · Открыть библиотеку':'Открыть библиотеку'
+  $('barMini').title=$('barReturn').title.replace('Открыть библиотеку','Мини-плеер')
+  if(current?.cover)$('barCover').src=current.cover
+  else $('barCover').removeAttribute('src')
   nightcore.track(current?.map)
-  $('title').textContent=$('title').title=current?.title||'Beatloop'
+  $('title').textContent=$('title').title=current?.title||'osu!wave'
   $('artist').textContent=$('artist').title=current?.artist||'Выберите трек'
   themes.setTrack(current)
 }
@@ -246,12 +249,13 @@ function select(t,play=false){
 function update(){
   document.body.classList.toggle('playing',!audio.paused)
   $('play').innerHTML=icon(audio.paused?'play':'pause')
+  $('barPlay').innerHTML=$('play').innerHTML
   $('like').classList.toggle('active',fav.has(current?.audio))
   for(const row of rows.children){
     row.classList.toggle('selected',row.track.audio===current?.audio)
     row.lastChild.classList.toggle('active',fav.has(row.track.audio))
   }
-  player.status(current?current.artist+' — '+current.title:'Beatloop',!audio.paused,speed)
+  player.status(current?current.artist+' — '+current.title:'osu!wave',!audio.paused,speed)
 }
 function start(){audio.play().catch(e=>{if(e.name!=='AbortError')toast('Не удалось воспроизвести трек')})}
 function step(n){
@@ -318,6 +322,36 @@ $('mute').onclick=()=>{
   audio.muted=!audio.muted
   $('mute').innerHTML=icon(audio.muted?'silent':'volume')
 }
+for(const id of ['Prev','Play','Next'])$('bar'+id).onclick=()=>$(id.toLowerCase()).click()
+$('barCover').onerror=()=>$('barCover').removeAttribute('src')
+function barVolume(){
+  const level=$('barLevel')
+  level.value=audio.muted?0:Math.round(audio.volume*100)
+  $('barSound').innerHTML=icon(+level.value?'volume':'silent')
+  $('barSound').title='Громкость '+level.value+'% · колесо мыши или щелчок'
+  paint(level)
+}
+audio.addEventListener('volumechange',barVolume)
+barVolume()
+let closeVolume
+function showVolume(open){
+  clearTimeout(closeVolume)
+  $('barMedia').hidden=open
+  $('barLevel').hidden=!open
+  if(open)closeVolume=setTimeout(()=>showVolume(false),3200)
+}
+$('barSound').onclick=()=>showVolume($('barLevel').hidden)
+$('barLevel').oninput=()=>{
+  $('volume').value=$('barLevel').value
+  $('volume').oninput()
+  showVolume(true)
+}
+$('pill').onwheel=e=>{
+  e.preventDefault()
+  $('barLevel').value=Number($('barLevel').value)-Math.sign(e.deltaY)*5
+  $('barLevel').oninput()
+}
+$('pill').onmouseleave=()=>showVolume(false)
 player.listen(id=>{
   if(id==='sync')load('auto')
   else if(Object.hasOwn(speeds,id))setSpeed(id)
@@ -331,4 +365,5 @@ document.onkeydown=e=>{
   }
 }
 setSpeed(speed)
-load()
+// Show the last local snapshot first, then reconcile in the background.
+load('cache').then(()=>load())

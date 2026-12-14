@@ -114,8 +114,8 @@ const {parseTiming,nextHit}=require('./nightcore.js')
 test('taskbar uses space left of the notification area and fits smaller gaps',()=>{
   const display={bounds:{x:0,y:0,width:1920,height:1080},workArea:{x:0,y:0,width:1920,height:1032}}
   assert.deepEqual(placement(display,{x:1181,y:1032,width:513,height:48}),
-    {x:1360,y:1036,width:326,height:40})
-  assert.equal(placement(display,{x:1440,y:1032,width:220,height:48}).width,204)
+    {x:1524,y:1040,width:162,height:32})
+  assert.equal(placement(display,{x:1440,y:1032,width:150,height:48}).width,134)
   for(const gap of [null,{x:1630,y:1032,width:120,height:48}]){
     const box=placement(display,gap)
     assert.ok(box.y+box.height<=display.workArea.height)
@@ -130,4 +130,19 @@ test('NC skips inherited points, resets on tempo changes and follows seeks',()=>
   assert.deepEqual(nextHit(grid,2250),{time:2250,kick:true,crash:false})
   assert.deepEqual(nextHit(grid,4500),{time:4500,kick:true,crash:true})
   assert.equal(nextHit([],0),undefined)
+})
+test('warm start loads saved tracks, respects folder changes and reconciles new imports',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'beatloop-index-'))
+  const file=path.join(dir,'library.json')
+  let title='First'
+  const open=()=>createLibrary(()=>{},async()=>[{errors:[],tracks:[{audio:path.join(dir,'x.mp3'),title}]}],()=>()=>{})
+  const first=open(),second=open()
+  t.after(()=>{first.close();second.close();fs.rmSync(dir,{recursive:true,force:true})})
+  assert.equal(await first.restore([dir],file),undefined)
+  await first.refresh([dir])
+  await first.save([dir],file)
+  assert.equal(await second.restore([],file),undefined)
+  title='Changed'
+  assert.equal((await second.restore([dir],file)).tracks[0].title,'First')
+  assert.equal((await second.refresh([dir])).tracks[0].title,'Changed')
 })

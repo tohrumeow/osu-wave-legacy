@@ -1,19 +1,22 @@
-// The same record and play mark is used in the title bar, tray and portable icon.
+// Rasterize the wave mark at native tray and Windows icon resolutions.
 function bitmap(size){
   const pixels=Buffer.alloc(size*size*4)
+  const bars=[[29,58,70],[46,45,83],[63,32,96],[80,49,79],[98,39,66]]
   for(let row=0;row<size;row++)for(let col=0;col<size;col++){
-    let ink=0,alpha=0
-    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
-      const x=(col+(i+.5)/4)/size*2-1,y=(row+(j+.5)/4)/size*2-1
-      const r=Math.hypot(x,y)
-      if(r>.985)continue
-      alpha++
-      if((r>.717 && r<.825) || (x>-.225 && x<.46-Math.abs(y)*1.6))ink++
-    }
     const p=(row*size+col)*4
-    for(const [k,c] of [162,112,255].entries())
-      pixels[p+k]=Math.round((c*(alpha-ink)+[26,19,21][k]*ink)/16)
-    pixels[p+3]=Math.round(255*alpha/16)
+    let white=0,rose=0
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      const x=(col+(i+.5)/4)/size*128,y=(row+(j+.5)/4)/size*128
+      const r=Math.hypot(x-64,y-64)
+      if(r>63)continue
+      if(r>54 || Math.hypot(x-98,y-82)<5.6 ||
+         bars.some(([cx,a,b])=>Math.hypot(x-cx,Math.max(a-y,0,y-b))<5))white++
+      else rose++
+    }
+    const t=row/size
+    for(const [k,c] of [175-33*t,116-49*t,255-18*t].entries())
+      pixels[p+k]=Math.round((255*white+c*rose)/16)
+    pixels[p+3]=Math.round(255*(white+rose)/16)
   }
   return pixels
 }
