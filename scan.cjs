@@ -12,6 +12,7 @@ function stable(root, add) {
       if(fs.existsSync(full) && fs.lstatSync(full).isFile()) return full
     }
     try {
+      const added=fs.statSync(base).birthtimeMs
       for(const name of fs.readdirSync(base)){
         if(!/\.osu$/i.test(name)) continue
         const map=local(name)
@@ -21,7 +22,7 @@ function stable(root, add) {
         const audio=local(get('AudioFilename')?.replace(/^"|"$/g,''))
         if(!audio) continue
         add({audio,cover:local(data.match(/^(?:0|Background),\s*0,\s*"([^"]+)"/mi)?.[1]),
-          artist:get('Artist'),title:get('Title')||name,mapper:get('Creator'),source:'stable'})
+          artist:get('Artist'),title:get('Title')||name,mapper:get('Creator'),source:'stable',added})
       }
     } catch { /* A broken map folder should not abort the library. */ }
   }
@@ -38,12 +39,13 @@ function lazer(root,add){
     const type=db.schema.some(s=>s.name==='BeatmapSet')?'BeatmapSet':'BeatmapSetInfo'
     for(const set of db.objects(type)){
       if(set.DeletePending) continue
+      const added=Number(set.DateAdded)||0
       const wanted=new Map()
       for(const beat of set.Beatmaps){
         const m=beat.Metadata, key=m?.AudioFile?.toLowerCase()
         if(!key || wanted.has(key)) continue
         wanted.set(key,{artist:m.Artist,title:m.Title,mapper:m.Author?.Username,
-          image:m.BackgroundFile?.toLowerCase(),source:'lazer'})
+          image:m.BackgroundFile?.toLowerCase(),source:'lazer',added})
       }
       const files=new Map()
       for(const item of set.Files){
@@ -75,5 +77,5 @@ function scan(roots){
 }
 module.exports=scan
 if(require.main===module) process.once('message',roots=>{
-  process.send(scan(roots),()=>process.exit())
+  process.send(roots.map(root=>scan([root])),()=>process.exit())
 })

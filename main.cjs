@@ -1,9 +1,10 @@
 const {app,BrowserWindow,Tray,Menu,nativeImage,ipcMain,dialog,screen}=require('electron')
 const fs=require('node:fs'),path=require('node:path')
-const {fork}=require('node:child_process')
+const createLibrary=require('./library.cjs')
 const {pathToFileURL}=require('node:url')
 const join=path.join
-let win,tray,mini=false,fullBounds,job,roots
+let win,tray,mini=false,fullBounds,roots
+const library=createLibrary(()=>send('sync'))
 const config=join(app.getPath('userData'),'folders.json')
 function logo(){
   const pixels=Buffer.alloc(64*64*4)
@@ -30,43 +31,37 @@ function mode(small){
   win.setAlwaysOnTop(small)
   win.show()
 }
-function send(action){win.webContents.send('action',action)}
-function status(_,label,playing){
+function send(action){
+  if(win && !win.isDestroyed())win.webContents.send('action',action)
+}
+function status(_,label,playing,speed){
   label=String(label||'Beatloop').slice(0,120)
   tray.setToolTip(label)
   tray.setContextMenu(Menu.buildFromTemplate([
     {label,enabled:false},
     ...[['Назад','prev'],[playing?'Пауза':'Играть','play'],['Дальше','next']].map(([label,id])=>({label,click:()=>send(id)})),
+    {type:'separator'},
+    ...[['HT   ×0,75','ht'],['Обычная   ×1','nm'],['DT   ×1,5','dt']].map(([label,id])=>({
+      label,type:'radio',checked:(speed||'nm')===id,click:()=>send(id)
+    })),
     {type:'separator'},{label:'Библиотека',click:()=>mode(false)},
     {label:'Мини-плеер',click:()=>mode(true)},{label:'Выход',click:()=>app.quit()}
   ]))
 }
-function library(){
-  if(job)return job
-  job=new Promise((resolve,reject)=>{
-    const child=fork(join(__dirname,'scan.cjs'),[],{env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}})
-    child.on('error',reject)
-    child.on('exit',code=>reject(Error('Ошибка чтения библиотеки '+code)))
-    child.once('message',({tracks,errors})=>{
-      for(const t of tracks){
-        t.audio=pathToFileURL(t.audio).href
-        if(t.cover)t.cover=pathToFileURL(t.cover).href
-      }
-      resolve({tracks,errors,roots})
-    })
-    child.send(roots)
-  }).finally(()=>job=null)
-  return job
-}
 ipcMain.handle('library',async(_,action)=>{
-  if(job)return job
   if(action==='add'){
     const result=await dialog.showOpenDialog(win,{title:'Папка Songs или папка с client.realm',properties:['openDirectory']})
     if(result.canceled)return
     roots=[...new Set([...roots,...result.filePaths])]
   }else if(Number.isInteger(action) && action>=0) roots.splice(action,1)
-  fs.writeFileSync(config,JSON.stringify(roots))
-  return library()
+  if(action!=='auto')fs.writeFileSync(config,JSON.stringify(roots))
+  return library.refresh(roots,action==='auto')
+})
+ipcMain.handle('wallpaper',async()=>{
+  const result=await dialog.showOpenDialog(win,{title:'Фон мини-плеера',properties:['openFile'],
+    filters:[{name:'Изображения',extensions:['png','jpg','jpeg','webp']}]})
+  if(result.canceled)return
+  return pathToFileURL(result.filePaths[0]).href
 })
 ipcMain.handle('preview',async(_,id)=>{
   if(!/^\d{1,10}$/.test(id))return
@@ -94,11 +89,11 @@ else app.whenReady().then(()=>{
   const icon=logo()
   try{roots=JSON.parse(fs.readFileSync(config,'utf8'))}
   catch{roots=[join(app.getPath('appData'),'osu'),join(process.env.LOCALAPPDATA,'osu!','Songs')].filter(p=>fs.existsSync(p))}
-  win=new BrowserWindow({width:1100,height:720,minWidth:820,minHeight:550,frame:false,icon,
-    backgroundColor:'#191620',webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false}})
+  win=new BrowserWindow({width:1160,height:760,minWidth:820,minHeight:550,frame:false,icon,
+    backgroundColor:'#17141d',webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
-  win.on('closed',()=>app.quit())
+  win.on('closed',()=>{library.close();app.quit()})
   tray=new Tray(icon)
   tray.on('click',()=>mode(true))
   status()

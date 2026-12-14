@@ -1,41 +1,125 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src file: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
-<title>Beatloop</title><link rel="stylesheet" href="style.css">
-<script defer src="ui.js"></script></head>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src file: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>Beatloop</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="themes.js"></script>
+  <script defer src="ui.js"></script>
+</head>
 <body>
-<header><strong><i></i>Beatloop</strong><span>для osu!</span>
-<button data-win="mini" data-icon="mini" title="Мини-плеер"></button>
-<button data-win="min" data-icon="min" title="Свернуть"></button>
-<button data-win="hide" data-icon="down" title="Скрыть в трей"></button>
-<button data-win="quit" data-icon="close" title="Выход"></button></header>
+<header>
+  <strong><svg class="logo" viewBox="0 0 42 42" aria-hidden="true">
+    <circle cx="21" cy="21" r="20" fill="#ff66a8"/>
+    <circle cx="21" cy="21" r="16.8" fill="none" stroke="white" stroke-width="1.7"/>
+    <path d="M12 19v4m4.5-9v14m4.5-17v20m4.5-15v10m4.5-7v4" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  </svg>beatloop</strong>
+  <button id="online" data-icon="link" title="Открыть превью по ссылке на osu!">Превью</button>
+  <button id="settings" data-icon="folder" title="Управление папками">Папки</button>
+  <div class="spacer"></div>
+  <button id="themes" data-icon="palette" title="Темы мини-плеера">Темы</button>
+  <button id="mini" data-win="mini" data-icon="mini" title="Открыть поверх окон">Мини-плеер</button>
+  <div class="system">
+    <button data-win="min" data-icon="min" title="Свернуть"></button>
+    <button data-win="hide" data-icon="down" title="Скрыть в трей"></button>
+    <button data-win="quit" data-icon="close" title="Выход"></button>
+  </div>
+</header>
 <main>
-<section>
-<div class="line"><h1>Моя музыка</h1><b id="count"></b>
-<button id="online" title="Превью с osu!" data-icon="link">Превью</button>
-<button id="settings" title="Папки с картами" data-icon="folder"></button></div>
-<div class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Трек, исполнитель или маппер"></div>
-<nav><button class="active" data-filter="Все">Все</button><button data-filter="stable">stable</button><button data-filter="lazer">lazer</button><button data-filter="fav" data-icon="heart">Любимые</button><button id="refresh" title="Обновить" data-icon="refresh"></button></nav>
-<div id="list"><p>Читаем карты…</p></div>
-</section>
-<aside>
-<div id="art"><img id="image" alt=""><div id="caption"><div id="title">Beatloop</div><div id="artist">Выберите трек</div></div>
-<button id="like" data-icon="heart" title="В любимые"></button>
-<button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button></div>
-<div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка"><span id="duration">0:00</span></div>
-<div id="controls">
-<button id="shuffle" data-icon="shuffle" title="Перемешать"></button>
-<button id="prev" data-icon="prev" title="Предыдущий"></button>
-<button id="play" data-icon="play" title="Играть / пауза"></button>
-<button id="next" data-icon="next" title="Следующий"></button>
-<button id="repeat" data-icon="repeat" title="Повтор трека"></button>
-<button id="expand" data-win="mini" data-icon="list" title="Библиотека"></button></div>
-<div class="volume"><button id="mute" data-icon="volume" title="Звук"></button><input id="volume" type="range" max="100" aria-label="Громкость"></div>
-</aside>
+  <aside id="player">
+    <div id="art">
+      <img id="image" alt="">
+      <div class="veil"></div>
+      <div class="ornaments"></div>
+      <button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button>
+    </div>
+    <div id="caption">
+      <div class="details">
+        <h1 id="title">Beatloop</h1>
+        <div id="artist">Выберите трек</div>
+      </div>
+      <button id="like" data-icon="heart" title="В любимые"></button>
+    </div>
+    <div class="time">
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+      <span id="elapsed">0:00</span><span id="duration">0:00</span>
+    </div>
+    <div id="controls">
+      <button id="shuffle" data-icon="shuffle" title="Перемешать"></button>
+      <button id="prev" data-icon="prev" title="Предыдущий"></button>
+      <button id="play" data-icon="play" title="Играть / пауза"></button>
+      <button id="next" data-icon="next" title="Следующий"></button>
+      <button id="repeat" data-icon="repeat" title="Повтор трека"></button>
+      <button id="expand" data-win="mini" data-icon="list" title="Библиотека"></button>
+    </div>
+    <div class="tools">
+      <div id="mods" role="group" aria-label="Скорость воспроизведения">
+        <button id="ht" data-icon="ht" title="Half Time · ×0,75">HT</button>
+        <button id="nm" title="Обычная скорость">1×</button>
+        <button id="dt" data-icon="dt" title="Double Time · ×1,5">DT</button>
+      </div>
+      <div class="volume"><button id="mute" data-icon="volume" title="Звук"></button><input id="volume" type="range" max="100" aria-label="Громкость"></div>
+    </div>
+    <button id="miniSpeed" title="Переключить скорость">1×</button>
+  </aside>
+  <section>
+    <div class="line"><h2>Библиотека</h2><span id="count"></span>
+      <button id="sort" data-icon="sort" title="Сменить сортировку"><span></span></button>
+      <button id="refresh" title="Обновить вручную" data-icon="refresh"></button>
+    </div>
+    <label class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Трек, исполнитель или маппер" aria-label="Поиск"></label>
+    <nav>
+      <button class="active" data-filter="Все">Все</button>
+      <button data-filter="stable">stable</button>
+      <button data-filter="lazer">lazer</button>
+      <button data-filter="fav" data-icon="heart">Любимые</button>
+    </nav>
+    <div id="list"><p>Читаем карты…</p></div>
+  </section>
 </main>
-<dialog id="folders"><button class="exit" data-icon="close"></button><h2>Папки с картами</h2><p>Выберите Songs для stable или папку с client.realm для lazer.</p><div id="roots"></div><button id="add" class="pink">Добавить папку</button></dialog>
-<dialog id="web"><button class="exit" data-icon="close"></button><h2>Превью с osu!</h2><p>Вставьте ссылку на набор карт или его номер. Доступен короткий фрагмент без установки карты.</p>
-<form><input required id="url" placeholder="https://osu.ppy.sh/beatmapsets/41823"><button class="pink">Слушать</button></form><p id="message"></p></dialog>
-<div id="toast" hidden></div><audio></audio>
+<dialog id="folders">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>Папки с картами</h2>
+  <p>Выберите Songs для stable или папку с client.realm для lazer. Новые карты появятся автоматически.</p>
+  <div id="roots"></div><button id="add" class="pink">Добавить папку</button>
+</dialog>
+<dialog id="web">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>Превью с osu!</h2><p>Вставьте ссылку на набор карт или его номер, чтобы послушать фрагмент без установки карты.</p>
+  <form><input required id="url" aria-label="Ссылка на карту" placeholder="https://osu.ppy.sh/beatmapsets/41823"><button class="pink">Слушать</button></form>
+  <p id="message"></p>
+</dialog>
+<dialog id="studio">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>Темы мини-плеера</h2>
+  <div class="studio-layout">
+    <div id="choices" aria-label="Выбор темы"></div>
+    <div class="workshop">
+      <div id="preview" aria-hidden="true">
+        <img alt=""><div class="veil"></div><div class="ornaments"></div>
+        <div class="sample-text"><b></b><small></small></div>
+        <div class="sample-controls"><span data-icon="shuffle"></span><span data-icon="prev"></span><span data-icon="pause"></span><span data-icon="next"></span><span data-icon="list"></span></div>
+        <span class="sample-speed"></span>
+      </div>
+      <div class="fields">
+        <label>Акцент<input type="color" id="accent"></label>
+        <label>Оттенок<input type="color" id="tint"></label>
+        <label>Декор<select id="motif"></select></label>
+      </div>
+      <div class="backdrop">
+        <button id="pick" data-icon="image">Свой фон</button>
+        <button id="resetBg">Обложка карты</button>
+        <label title="Затемнение фона"><span data-icon="sun"></span><input type="range" min="15" max="90" value="48" id="shade" aria-label="Затемнение"></label>
+      </div>
+      <div class="save">
+        <input id="themeName" maxlength="24" placeholder="Название своей темы" aria-label="Название темы">
+        <button id="saveTheme">Сохранить</button>
+      </div>
+      <div class="actions"><button id="removeTheme">Удалить тему</button><button id="apply" class="pink">Применить</button></div>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div><audio></audio>
 </body></html>

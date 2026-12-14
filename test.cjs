@@ -16,6 +16,94 @@ test('stable: group difficulties, skip missing files and paths outside the map',
   }
   const {tracks,errors}=scan([root,path.join(root,'Songs')])
   assert.deepEqual(errors,[])
-  assert.deepEqual(tracks,[{audio:path.join(folder,'audio file.mp3'),cover:path.join(folder,'фон.jpg'),title:'Звук',artist:'Artist',mapper:'me',source:'stable'}])
+  assert.ok(tracks[0].added>0)
+  assert.deepEqual(tracks.map(({added,...track})=>track),[{audio:path.join(folder,'audio file.mp3'),cover:path.join(folder,'фон.jpg'),title:'Звук',artist:'Artist',mapper:'me',source:'stable'}])
 })
 test('unavailable folders return warnings',()=>assert.equal(scan(['missing-example-folder']).errors.length,1))
+
+
+const watchLibrary=require('./watch.cjs')
+const createLibrary=require('./library.cjs')
+
+for(const type of ['stable','lazer']){
+  test(type+': notify once for a burst of file writes and stop when disconnected',async t=>{
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'beatloop-watch-'))
+    const sub=path.join(root,type==='stable'?'Songs':'files')
+    const db=path.join(root,'client.realm')
+    fs.mkdirSync(sub)
+    if(type==='lazer')fs.writeFileSync(db,'')
+    let changes=0
+    const stop=watchLibrary(root,()=>changes++,{quiet:80,maxWait:500})
+    t.after(()=>{stop();fs.rmSync(root,{recursive:true,force:true})})
+    const write=()=>{
+      if(type==='lazer')fs.appendFileSync(db,'import')
+      else fs.appendFileSync(path.join(sub,'map.osu'),'[General]')
+    }
+    write()
+    write()
+    const wait=ms=>new Promise(r=>setTimeout(r,ms))
+    for(let i=0;i<30 && !changes;i++)await wait(50)
+    assert.equal(changes,1)
+    if(type==='lazer'){
+      fs.writeFileSync(path.join(sub,'hash'),'audio')
+      await wait(250)
+      assert.equal(changes,2)
+    }
+    stop()
+    write()
+    await wait(200)
+    assert.equal(changes,type==='lazer'?2:1)
+  })
+}
+
+test('sync only dirty sources, retain tracks during read failure, clean up removed folders',async t=>{
+  const roots=['lazer','stable']
+  const callbacks=new Map()
+  let failed=false,reads
+  const library=createLibrary(()=>{}, async changed=>{
+    reads=changed
+    return changed.map(root=>failed ? {errors:['locked']} :
+      {tracks:[{audio:path.resolve(root,'song.mp3')}],errors:[]})
+  },(root,mark)=>{
+    callbacks.set(root,()=>mark(root))
+    return ()=>callbacks.delete(root)
+  })
+  t.after(library.close)
+  const initial=await library.refresh(roots)
+  assert.equal(initial.tracks.length,2)
+  assert.equal(await library.refresh(roots,true),undefined)
+  callbacks.get('lazer')()
+  failed=true
+  const retry=await library.refresh(roots,true)
+  assert.deepEqual(reads,['lazer'])
+  assert.deepEqual(retry.tracks,initial.tracks)
+  assert.deepEqual(retry.errors,['locked'])
+  failed=false
+  assert.equal((await library.refresh(['stable'])).tracks.length,1)
+  assert.equal(callbacks.has('lazer'),false)
+})
+test('lazer: import from a live synthetic Realm while it stays open',{timeout:20000},async t=>{
+  const {fork}=require('node:child_process')
+  const {once}=require('node:events')
+  const fixture=fork(path.join(__dirname,'fixture.cjs'))
+  const waitForChange=Promise.withResolvers()
+  const library=createLibrary(waitForChange.resolve)
+  t.after(()=>{
+    library.close()
+    if(fixture.connected)fixture.disconnect()
+  })
+  const [root]=await Promise.race([
+    once(fixture,'message'),
+    once(fixture,'exit').then(()=>{throw Error('Fixture stopped early')})
+  ])
+  const empty=await library.refresh([root])
+  assert.deepEqual(empty.errors,[])
+  assert.equal(empty.tracks.length,0)
+  fixture.send('add')
+  await waitForChange.promise
+  const result=await library.refresh([root],true)
+  assert.deepEqual(result.errors,[])
+  assert.equal(result.tracks.length,1)
+  assert.equal(result.tracks[0].title,'Fixture')
+  assert.ok(result.tracks[0].added>0)
+})

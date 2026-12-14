@@ -8,7 +8,7 @@ fs.accessSync('node_modules/realm/prebuilds/node/realm.node')
 copy('node_modules/electron/dist',folder,p=>!p.endsWith('default_app.asar'))
 fs.renameSync(join(folder,'electron.exe'),join(folder,'Beatloop.exe'))
 fs.mkdirSync(app,{recursive:true})
-for(const file of ['package.json','index.html','main.cjs','scan.cjs','preload.cjs','style.css','ui.js','LICENSE','README.md'])
+for(const file of ['package.json','index.html','main.cjs','scan.cjs','library.cjs','watch.cjs','themes.js','icons.js','preload.cjs','style.css','ui.js','LICENSE','README.md'])
   copy(file,join(app,file))
 for(const [dir,info] of Object.entries(require('./package-lock.json').packages)){
   if(!dir||info.dev||!fs.existsSync(dir))continue
