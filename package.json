@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "realm": "20.2.0"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  },
+  "name": "beatloop",
+  "version": "0.1.0",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test.cjs",
+    "pack": "node pack.cjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src file: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Beatloop</title><link rel="stylesheet" href="style.css">
+<script defer src="ui.js"></script></head>
+<body>
+<header><strong><i></i>Beatloop</strong><span>для osu!</span>
+<button data-win="mini" data-icon="mini" title="Мини-плеер"></button>
+<button data-win="min" data-icon="min" title="Свернуть"></button>
+<button data-win="hide" data-icon="down" title="Скрыть в трей"></button>
+<button data-win="quit" data-icon="close" title="Выход"></button></header>
+<main>
+<section>
+<div class="line"><h1>Моя музыка</h1><b id="count"></b>
+<button id="online" title="Превью с osu!" data-icon="link">Превью</button>
+<button id="settings" title="Папки с картами" data-icon="folder"></button></div>
+<div class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Трек, исполнитель или маппер"></div>
+<nav><button class="active" data-filter="Все">Все</button><button data-filter="stable">stable</button><button data-filter="lazer">lazer</button><button data-filter="fav" data-icon="heart">Любимые</button><button id="refresh" title="Обновить" data-icon="refresh"></button></nav>
+<div id="list"><p>Читаем карты…</p></div>
+</section>
+<aside>
+<div id="art"><img id="image" alt=""><div id="caption"><div id="title">Beatloop</div><div id="artist">Выберите трек</div></div>
+<button id="like" data-icon="heart" title="В любимые"></button>
+<button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button></div>
+<div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка"><span id="duration">0:00</span></div>
+<div id="controls">
+<button id="shuffle" data-icon="shuffle" title="Перемешать"></button>
+<button id="prev" data-icon="prev" title="Предыдущий"></button>
+<button id="play" data-icon="play" title="Играть / пауза"></button>
+<button id="next" data-icon="next" title="Следующий"></button>
+<button id="repeat" data-icon="repeat" title="Повтор трека"></button>
+<button id="expand" data-win="mini" data-icon="list" title="Библиотека"></button></div>
+<div class="volume"><button id="mute" data-icon="volume" title="Звук"></button><input id="volume" type="range" max="100" aria-label="Громкость"></div>
+</aside>
+</main>
+<dialog id="folders"><button class="exit" data-icon="close"></button><h2>Папки с картами</h2><p>Выберите Songs для stable или папку с client.realm для lazer.</p><div id="roots"></div><button id="add" class="pink">Добавить папку</button></dialog>
+<dialog id="web"><button class="exit" data-icon="close"></button><h2>Превью с osu!</h2><p>Вставьте ссылку на набор карт или его номер. Доступен короткий фрагмент без установки карты.</p>
+<form><input required id="url" placeholder="https://osu.ppy.sh/beatmapsets/41823"><button class="pink">Слушать</button></form><p id="message"></p></dialog>
+<div id="toast" hidden></div><audio></audio>
+</body></html>

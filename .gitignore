@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.zip
+*.realm*
+inspect.cjs
+*.png
+*.log
+*.tmp

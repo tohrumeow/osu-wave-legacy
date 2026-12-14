@@ -1,0 +1,21 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
+const scan=require('./scan.cjs')
+test('stable: group difficulties, skip missing files and paths outside the map',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'beatloop-test-'))
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  const folder=path.join(root,'Songs','123')
+  fs.mkdirSync(folder,{recursive:true})
+  const put=(name,data='')=>fs.writeFileSync(path.join(folder,name),data)
+  put('audio file.mp3')
+  put('фон.jpg')
+  put('../outside.mp3')
+  for(const [i,name] of ['audio file.mp3','audio file.mp3','missing.mp3','../outside.mp3'].entries()){
+    put(i+'.osu','[General]\r\nAudioFilename: '+name+'\r\n[Metadata]\r\nTitle:Звук\r\nArtist:Artist\r\nCreator:me\r\n[Events]\r\n0,0,"фон.jpg",0,0')
+  }
+  const {tracks,errors}=scan([root,path.join(root,'Songs')])
+  assert.deepEqual(errors,[])
+  assert.deepEqual(tracks,[{audio:path.join(folder,'audio file.mp3'),cover:path.join(folder,'фон.jpg'),title:'Звук',artist:'Artist',mapper:'me',source:'stable'}])
+})
+test('unavailable folders return warnings',()=>assert.equal(scan(['missing-example-folder']).errors.length,1))

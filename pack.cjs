@@ -1,0 +1,16 @@
+const fs=require('node:fs')
+const {join}=require('node:path')
+if(process.platform!=='win32'||process.arch!=='x64')throw Error('Use Windows x64')
+const folder='dist/Beatloop'
+const app=join(folder,'resources/app')
+const copy=(from,to,filter)=>fs.cpSync(from,to,{recursive:true,filter})
+fs.accessSync('node_modules/realm/prebuilds/node/realm.node')
+copy('node_modules/electron/dist',folder,p=>!p.endsWith('default_app.asar'))
+fs.renameSync(join(folder,'electron.exe'),join(folder,'Beatloop.exe'))
+fs.mkdirSync(app,{recursive:true})
+for(const file of ['package.json','index.html','main.cjs','scan.cjs','preload.cjs','style.css','ui.js','LICENSE','README.md'])
+  copy(file,join(app,file))
+for(const [dir,info] of Object.entries(require('./package-lock.json').packages)){
+  if(!dir||info.dev||!fs.existsSync(dir))continue
+  copy(dir,join(app,dir),p=>!/[\\/]prebuilds[\\/](apple|android)$/.test(p))
+}
