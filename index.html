@@ -8,6 +8,7 @@
   <script defer src="icons.js"></script>
   <script defer src="themes.js"></script>
   <script defer src="surface.js"></script>
+  <script defer src="nightcore.js"></script>
   <script defer src="ui.js"></script>
 </head>
 <body>
@@ -23,6 +24,7 @@
   <button id="appearance" data-icon="sliders" title="Оформление и курсор"></button>
   <button id="themes" data-icon="palette" title="Темы мини-плеера">Темы</button>
   <button id="mini" data-win="mini" data-icon="mini" title="Открыть поверх окон">Мини-плеер</button>
+  <button id="bar" data-win="bar" data-icon="bar" title="Плеер на панели задач у часов">На панель</button>
   <div class="system">
     <button data-win="min" data-icon="min" title="Свернуть"></button>
     <button data-win="hide" data-icon="down" title="Скрыть в трей"></button>
@@ -44,6 +46,7 @@
       <button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button>
     </div>
     <div id="caption">
+      <button id="barReturn" data-win="full" aria-label="Открыть библиотеку"></button>
       <div class="details">
         <h1 id="title">Beatloop</h1>
         <div id="artist">Выберите трек</div>
@@ -62,12 +65,15 @@
       <button id="next" data-icon="next" title="Следующий"></button>
       <button id="repeat" data-icon="repeat" title="Повтор трека"></button>
       <button id="expand" data-win="mini" data-icon="list" title="Библиотека"></button>
+      <button id="barFromMini" data-win="bar" data-icon="bar" title="На панель задач"></button>
+      <button id="barMini" data-win="mini" data-icon="mini" title="Мини-плеер"></button>
     </div>
     <div class="tools">
       <div id="mods" role="group" aria-label="Скорость воспроизведения">
         <button id="ht" data-icon="ht" title="Half Time · ×0,75">HT</button>
         <button id="nm" title="Обычная скорость">1×</button>
         <button id="dt" data-icon="dt" title="Double Time · ×1,5">DT</button>
+        <button id="nc" data-icon="nc" title="Nightcore · ×1,5 с повышением тона">NC</button>
       </div>
       <div class="volume"><button id="mute" data-icon="volume" title="Звук"></button><input id="volume" type="range" max="100" aria-label="Громкость"></div>
     </div>
@@ -93,6 +99,7 @@
   <h2>Оформление</h2>
   <label>Курсор Beatloop<input id="customCursor" type="checkbox" checked></label>
   <label>Вращение пластинки<input id="spin" type="checkbox" checked></label>
+  <label>Ударные в Nightcore<input id="drums" type="checkbox" checked></label>
   <label>Зернистость<input type="range" min="0" max="100" id="grain" value="48"></label>
   <label>Пиксельный фон<input type="range" min="0" max="100" id="dots" value="55"></label>
   <button id="defaults">По умолчанию</button>

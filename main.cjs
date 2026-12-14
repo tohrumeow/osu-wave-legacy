@@ -3,18 +3,32 @@ const fs=require('node:fs'),path=require('node:path')
 const createLibrary=require('./library.cjs')
 const {pathToFileURL}=require('node:url')
 const join=path.join
-let win,tray,mini=false,fullBounds,roots
+let win,tray,view='full',fullBounds,roots,detachBar
 const library=createLibrary(()=>send('sync'))
 const config=join(app.getPath('userData'),'folders.json')
 function logo(){
   return nativeImage.createFromBitmap(require('./mark.cjs')(64),{width:64,height:64})
 }
-function mode(small){
-  if(!mini) fullBounds=win.getBounds()
-  mini=small
+function mode(next){
+  if(view==='full')fullBounds=win.getBounds()
+  detachBar?.()
+  detachBar=null
+  view=next
+  const bar=next==='bar'
+  if(win.isMinimized())win.restore()
+  if(bar)win.hide()
   win.setMinimumSize(1,1)
   win.setResizable(true)
-  if(small){
+  win.setFocusable(!bar)
+  win.setSkipTaskbar(bar)
+  win.setAlwaysOnTop(false)
+  win.setHasShadow(!bar)
+  if(bar){
+    win.setResizable(false)
+    detachBar=require('./taskbar.cjs').attach(win,screen)
+    return
+  }
+  if(next==='mini'){
     const {x,y,width,height}=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
     win.setBounds({x:x+width-438,y:y+height-168,width:420,height:150})
     win.setResizable(false)
@@ -22,8 +36,8 @@ function mode(small){
     win.setBounds(fullBounds)
     win.setMinimumSize(820,550)
   }
-  win.setAlwaysOnTop(small)
   win.show()
+  if(next==='mini')win.setAlwaysOnTop(true,'floating')
 }
 function send(action){
   if(win && !win.isDestroyed())win.webContents.send('action',action)
@@ -35,11 +49,13 @@ function status(_,label,playing,speed){
     {label,enabled:false},
     ...[['Назад','prev'],[playing?'Пауза':'Играть','play'],['Дальше','next']].map(([label,id])=>({label,click:()=>send(id)})),
     {type:'separator'},
-    ...[['HT   ×0,75','ht'],['Обычная   ×1','nm'],['DT   ×1,5','dt']].map(([label,id])=>({
+    ...[['HT   ×0,75','ht'],['Обычная   ×1','nm'],['DT   ×1,5','dt'],['NC   ×1,5','nc']].map(([label,id])=>({
       label,type:'radio',checked:(speed||'nm')===id,click:()=>send(id)
     })),
-    {type:'separator'},{label:'Библиотека',click:()=>mode(false)},
-    {label:'Мини-плеер',click:()=>mode(true)},{label:'Выход',click:()=>app.quit()}
+    {type:'separator'},{label:'Библиотека',click:()=>mode('full')},
+    {label:'Мини-плеер',click:()=>mode('mini')},
+    {label:'На панели задач',click:()=>mode('bar')},
+    {type:'separator'},{label:'Выход',click:()=>app.quit()}
   ]))
 }
 ipcMain.handle('library',async(_,action)=>{
@@ -73,7 +89,9 @@ ipcMain.handle('preview',async(_,id)=>{
 })
 ipcMain.on('status',status)
 ipcMain.on('window',(_,cmd)=>{
-  if(cmd==='mini')mode(!mini)
+  if(cmd==='mini')mode(view==='mini'?'full':'mini')
+  if(cmd==='bar'||cmd==='full')mode(cmd)
+  if(cmd==='menu')tray.popUpContextMenu()
   if(cmd==='hide')win.hide()
   if(cmd==='min')win.minimize()
   if(cmd==='quit')app.quit()
@@ -87,10 +105,10 @@ else app.whenReady().then(()=>{
     backgroundColor:'#141416',webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
-  win.on('closed',()=>{library.close();app.quit()})
+  win.on('closed',()=>{detachBar?.();library.close();app.quit()})
   tray=new Tray(icon)
-  tray.on('click',()=>mode(true))
+  tray.on('click',()=>mode(view==='bar'?'full':'mini'))
   status()
-  app.on('second-instance',()=>mode(false))
+  app.on('second-instance',()=>mode('full'))
   win.loadFile(join(__dirname,'index.html'))
 })

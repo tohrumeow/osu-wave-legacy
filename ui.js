@@ -6,7 +6,11 @@ document.querySelectorAll('.exit').forEach(el=>el.onclick=()=>el.parentNode.clos
 let all=[],visible=[],queue=[],current,filter='Все',busy=false,pending=false,timer,historyStack=[]
 let order=localStorage.order||'recent'
 const fav=new Set(JSON.parse(localStorage.favorites||'[]'))
-const speeds={ht:0.75,nm:1,dt:1.5}
+const speeds={ht:0.75,nm:1,dt:1.5,nc:1.5}
+const nightcore=createNightcore(audio,$('drums'))
+document.oncontextmenu=e=>{
+  if(innerHeight<86){e.preventDefault();player.window('menu')}
+}
 let speed=Object.hasOwn(speeds,localStorage.speed)?localStorage.speed:'nm'
 function toast(s){
   $('toast').textContent=s
@@ -166,7 +170,7 @@ async function load(action){
     if(automatic && !incoming.length && tracks.length===all.filter(t=>t.source!=='превью').length &&
       tracks.every(t=>{
         const prev=old.get(t.audio)
-        return prev.title===t.title && prev.cover===t.cover && prev.artist===t.artist && prev.added===t.added && prev.mapper===t.mapper
+        return prev.title===t.title && prev.cover===t.cover && prev.artist===t.artist && prev.added===t.added && prev.mapper===t.mapper && prev.map===t.map
       }))return
     const fullQueue=queue===all || queue.length===all.length
     all=[...all.filter(t=>t.source==='превью'),...tracks]
@@ -222,6 +226,8 @@ document.querySelector('form').onsubmit=async e=>{
   }catch{$('message').textContent='Превью недоступно. Проверьте ссылку и подключение.'}
 }
 function caption(){
+  $('barReturn').title=current?current.title+' — '+current.artist+' · Открыть библиотеку':'Открыть библиотеку'
+  nightcore.track(current?.map)
   $('title').textContent=$('title').title=current?.title||'Beatloop'
   $('artist').textContent=$('artist').title=current?.artist||'Выберите трек'
   themes.setTrack(current)
@@ -262,7 +268,7 @@ $('next').onclick=()=>step(1)
 $('prev').onclick=()=>step(-1)
 $('play').onclick=()=>{
   if(current)return audio.paused?start():audio.pause()
-  if(innerWidth<600)player.window('mini')
+  if(innerWidth<600)player.window('full')
   else if(!busy)$('folders').showModal()
 }
 $('like').onclick=()=>favorite(current)
@@ -285,8 +291,9 @@ audio.ontimeupdate=audio.ondurationchange=audio.onemptied=progress
 $('seek').oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*$('seek').value/1000}
 function setSpeed(id){
   localStorage.speed=speed=id
-  audio.preservesPitch=true
+  audio.preservesPitch=id!=='nc'
   audio.defaultPlaybackRate=audio.playbackRate=speeds[id]
+  nightcore.enable(id==='nc')
   for(const key of Object.keys(speeds)){
     $(key).classList.toggle('active',key===id)
     $(key).setAttribute('aria-pressed',String(key===id))
@@ -297,7 +304,7 @@ function setSpeed(id){
   update()
 }
 for(const id of Object.keys(speeds))$(id).onclick=()=>setSpeed(id===speed?'nm':id)
-$('miniSpeed').onclick=()=>setSpeed({nm:'dt',dt:'ht',ht:'nm'}[speed])
+$('miniSpeed').onclick=()=>setSpeed({nm:'dt',dt:'nc',nc:'ht',ht:'nm'}[speed])
 $('volume').value=localStorage.volume??40
 $('volume').oninput=()=>{
   audio.volume=$('volume').value/100

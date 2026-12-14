@@ -63,6 +63,7 @@ function createLibrary(notify,read=readSources,watch=watchLibrary){
       for(const t of tracks){
         t.audio=pathToFileURL(t.audio).href
         if(t.cover)t.cover=pathToFileURL(t.cover).href
+        if(t.map)t.map=pathToFileURL(t.map).href
       }
       source.tracks=tracks
     })

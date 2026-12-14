@@ -22,7 +22,7 @@ function stable(root, add) {
         const audio=local(get('AudioFilename')?.replace(/^"|"$/g,''))
         if(!audio) continue
         add({audio,cover:local(data.match(/^(?:0|Background),\s*0,\s*"([^"]+)"/mi)?.[1]),
-          artist:get('Artist'),title:get('Title')||name,mapper:get('Creator'),source:'stable',added})
+          artist:get('Artist'),title:get('Title')||name,mapper:get('Creator'),source:'stable',added,map})
       }
     } catch { /* A broken map folder should not abort the library. */ }
   }
@@ -44,7 +44,9 @@ function lazer(root,add){
       for(const beat of set.Beatmaps){
         const m=beat.Metadata, key=m?.AudioFile?.toLowerCase()
         if(!key || wanted.has(key)) continue
-        wanted.set(key,{artist:m.Artist,title:m.Title,mapper:m.Author?.Username,
+        const h=beat.Hash
+        const map=/^[a-f0-9]{64}$/i.test(h)?join(root,'files',h[0],h.slice(0,2),h):undefined
+        wanted.set(key,{artist:m.Artist,title:m.Title,mapper:m.Author?.Username,map,
           image:m.BackgroundFile?.toLowerCase(),source:'lazer',added})
       }
       const files=new Map()

@@ -10,8 +10,11 @@
 
 - При первом запуске плеер проверяет `%APPDATA%\osu` и `%LOCALAPPDATA%\osu!\Songs`. Кнопка папки добавляет другие расположения. Для stable выберите Songs или корневую папку игры, для lazer — каталог с client.realm и files. Плеер следит за подключёнными папками в фоне. После импорта в osu! подождите несколько секунд. При массовом импорте обработка может занять больше времени. Файлы .osz нужно сначала импортировать в игру. Кнопка ↻ запускает полную проверку вручную.
 - Начните вводить название, исполнителя или имя маппера. Нажмите на трек, чтобы играть по текущему списку. Сердечко добавляет в любимые. Пробел переключает паузу.
-- Кнопка «Мини-плеер» открывает мини-плеер поверх окон. Перетаскивайте его за обложку. Кнопка списка возвращает библиотеку.
-- Стрелка вниз скрывает окно в трей. Наведите мышь на розовый значок у часов для названия песни. Левый щелчок открывает мини-плеер, правый — меню. Windows может поместить значок в скрытые. Крестик основного окна завершает работу.
+- В основном окне «Мини-плеер» открывает окно поверх остальных приложений. Перетаскивайте его за обложку. Кнопка списка возвращает библиотеку.
+- Кнопка «На панель» или пункт «На панели задач» в меню трея включает третий режим. Строка плеера располагается поверх свободного места на основной панели Windows, слева от системных значков. Если свободного места недостаточно, она поднимается над панелью.
+- Нажмите на название трека в строке, чтобы вернуть библиотеку. Значок справа открывает мини-плеер. Правая кнопка мыши открывает меню. В узком режиме часть кнопок доступна через меню.
+- Для размещения строки встроенный компонент bar-metrics считывает координаты кнопок панели задач через Windows UI Automation. Он работает только в этом режиме. Плеер не меняет настройки Проводника.
+- Стрелка вниз скрывает окно в трей. Наведите мышь на розовый значок у часов для названия песни. Левый щелчок открывает мини-плеер или возвращает библиотеку из строки на панели, правый — меню. Windows может поместить значок в скрытые. Крестик основного окна завершает работу.
 - «Превью» принимает номер набора или ссылку вида https://osu.ppy.sh/beatmapsets/41823. Воспроизводится только доступный публичный фрагмент. Для полной версии нужна локальная карта. Список превью действует до закрытия приложения.
 - Список отсортирован от новых треков к старым. Для stable берётся дата создания папки карты, для lazer — дата импорта. Кнопка «Сначала новые» переключает сортировку по названию.
 
@@ -22,8 +25,9 @@
 | [HT](https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier/Half_Time) | ×0,75 | 4 мин |
 | 1× | ×1 | 3 мин |
 | [DT](https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier/Double_Time) | ×1,5 | 2 мин |
+| [NC](https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier/Nightcore) | ×1,5 с повышением тона | 2 мин |
 
-Переключайте скорость кнопками под обложкой, через меню трея или кнопкой между перемешиванием и предыдущим треком в мини-плеере. Повторное нажатие активного мода в основном окне возвращает 1×. Плеер сохраняет высоту звука и пересчитывает время с учётом скорости. Режим запоминается при смене песни и после перезапуска.
+Переключайте скорость кнопками под обложкой, через меню трея или кнопкой между перемешиванием и предыдущим треком в мини-плеере. Повторное нажатие активного мода в основном окне возвращает 1×. DT и HT сохраняют высоту звука. NC ускоряет запись с повышением тона и добавляет синтезированные ударные в ритм карты. В «Оформлении» можно выключить ударные. Для превью и карт без таймингов действует только изменение скорости и тона. Время пересчитывается с учётом скорости. Режим запоминается при смене песни и после перезапуска.
 
 ## Оформление
 
@@ -45,11 +49,11 @@
 
 ## English
 
-Download and run [Beatloop.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/Beatloop.exe). The unsigned portable app extracts its components to a temporary directory on startup. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×) or DT (1.5×) below the artwork. Use «Темы» to customize the mini player. Left-click the tray icon for the floating player, right-click for controls. Russian interface. Online playback is limited to official previews.
+Download and run [Beatloop.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/Beatloop.exe). The unsigned portable app extracts its components to a temporary directory on startup. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×), DT (1.5×) or NC (1.5× with raised pitch and optional synchronized drums). Use «На панель» to place the controls in free space on the Windows taskbar. Use «Темы» to customize the mini player. Left-click the tray icon for the floating player, right-click for controls. Russian interface. Online playback is limited to official previews.
 
 ## Сборка
 
-Windows x64, Node.js 24 и npm. Для Realm нужен нативный модуль realm.node. При отключённых установочных скриптах разрешите установку Realm и Electron.
+Windows x64, Node.js 24, npm и компилятор csc.exe из .NET Framework 4.x. Для Realm нужен нативный модуль realm.node. При отключённых установочных скриптах разрешите установку Realm и Electron.
 
 ```sh
 npm ci

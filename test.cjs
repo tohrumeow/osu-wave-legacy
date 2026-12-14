@@ -17,7 +17,8 @@ test('stable: group difficulties, skip missing files and paths outside the map',
   const {tracks,errors}=scan([root,path.join(root,'Songs')])
   assert.deepEqual(errors,[])
   assert.ok(tracks[0].added>0)
-  assert.deepEqual(tracks.map(({added,...track})=>track),[{audio:path.join(folder,'audio file.mp3'),cover:path.join(folder,'фон.jpg'),title:'Звук',artist:'Artist',mapper:'me',source:'stable'}])
+  assert.ok(['0.osu','1.osu'].includes(path.basename(tracks[0].map)))
+  assert.deepEqual(tracks.map(({added,map,...track})=>track),[{audio:path.join(folder,'audio file.mp3'),cover:path.join(folder,'фон.jpg'),title:'Звук',artist:'Artist',mapper:'me',source:'stable'}])
 })
 test('unavailable folders return warnings',()=>assert.equal(scan(['missing-example-folder']).errors.length,1))
 
@@ -106,4 +107,27 @@ test('lazer: import from a live synthetic Realm while it stays open',{timeout:20
   assert.equal(result.tracks.length,1)
   assert.equal(result.tracks[0].title,'Fixture')
   assert.ok(result.tracks[0].added>0)
+})
+const {placement}=require('./taskbar.cjs')
+const {parseTiming,nextHit}=require('./nightcore.js')
+
+test('taskbar uses space left of the notification area and fits smaller gaps',()=>{
+  const display={bounds:{x:0,y:0,width:1920,height:1080},workArea:{x:0,y:0,width:1920,height:1032}}
+  assert.deepEqual(placement(display,{x:1181,y:1032,width:513,height:48}),
+    {x:1360,y:1036,width:326,height:40})
+  assert.equal(placement(display,{x:1440,y:1032,width:220,height:48}).width,204)
+  for(const gap of [null,{x:1630,y:1032,width:120,height:48}]){
+    const box=placement(display,gap)
+    assert.ok(box.y+box.height<=display.workArea.height)
+  }
+})
+test('NC skips inherited points, resets on tempo changes and follows seeks',()=>{
+  const grid=parseTiming('[TimingPoints]\r\n100,500,4,0,0,100,1,0\r\n200,-50,4,0,0,90,0,0\r\n1500,250,3,1,0,90,1,0\r\n[HitObjects]\r\n50,60,1')
+  assert.equal(grid.length,2)
+  assert.deepEqual(nextHit(grid,0),{time:100,kick:true,crash:true})
+  assert.deepEqual(nextHit(grid,101),{time:600,kick:false,crash:false})
+  assert.deepEqual(nextHit(grid,1300),{time:1500,kick:true,crash:true})
+  assert.deepEqual(nextHit(grid,2250),{time:2250,kick:true,crash:false})
+  assert.deepEqual(nextHit(grid,4500),{time:4500,kick:true,crash:true})
+  assert.equal(nextHit([],0),undefined)
 })

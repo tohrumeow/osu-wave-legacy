@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="sphere" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#f2dfff"/><stop offset=".46" stop-color="#cba2ff"/><stop offset="1" stop-color="#7359f1"/></linearGradient></defs>
+<circle cx="64" cy="64" r="61" fill="#201936" stroke="#655d9c" stroke-width="3"/>
+<g transform="rotate(-32 64 64)"><ellipse cx="64" cy="64" rx="59" ry="17" stroke="#f6efff" fill="none" stroke-width="6"/>
+<circle cx="64" cy="64" r="37" fill="url(#sphere)"/><circle cx="64" cy="64" r="12" fill="#201936"/>
+<path d="M5 64C5 87 123 87 123 64" fill="none" stroke="#201936" stroke-width="13"/>
+<path d="M5 64C5 87 123 87 123 64" fill="none" stroke="#f6efff" stroke-width="6"/></g>
+<circle cx="91" cy="22" r="6" fill="#fff"/>
+</svg>

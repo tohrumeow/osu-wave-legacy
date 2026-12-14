@@ -8,13 +8,14 @@
     "electron-builder": "26.18.0"
   },
   "name": "beatloop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
     "test": "node --test test.cjs",
     "pack": "node pack.cjs",
-    "portable": "node pack.cjs && node mark.cjs && electron-builder --win portable --x64 --prepackaged dist/Beatloop --publish never"
+    "portable": "node pack.cjs && node mark.cjs && electron-builder --win portable --x64 --prepackaged dist/Beatloop --publish never",
+    "prestart": "node build-bar.cjs"
   },
   "license": "MIT",
   "description": "Local music player for osu!stable and osu!lazer",

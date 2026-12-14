@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Варианты названия и знака</title>
+<style>
+@font-face{font-family:Manrope;src:url(../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F;font-weight:200 800}
+*{box-sizing:border-box}
+body{margin:0;background:#141417;color:#f6f6f6;font:600 16px Manrope,'Segoe UI',sans-serif}
+main{width:min(100%,984px);margin:auto;padding:20px 34px 0}
+article,header,aside{display:grid;grid-template-columns:7% 18% 44% 31%;align-items:center}
+article{height:143px;border-top:1px solid #ffffff24}
+header{height:48px;color:#a49fad;font-weight:550;font-size:13px}
+b{font:500 17px Consolas,monospace;color:#aaa9b0}
+img{width:98px;height:98px}
+h2{font-size:38px;letter-spacing:-1.6px;margin:0;font-weight:780}
+p{margin:5px 0 0;color:#b8b5c3;font-size:15px}
+aside{display:flex;gap:25px;padding:0 20px;height:46px;background:#22212c;border-radius:4px;width:max-content}
+aside img{width:24px;height:24px}
+aside img:nth-child(2){width:20px;height:20px}
+aside img:last-child{width:16px;height:16px}
+article:nth-of-type(2) h2{font-style:italic;letter-spacing:-2px}
+@media (max-width:740px){main{padding:10px}article,header{grid-template-columns:7% 17% 48% 28%}img{width:54px;height:54px}aside{padding:4px;gap:8px}h2{font-size:26px}p{font-size:12px}}
+</style>
+<main>
+<header><span>№</span><span>Иконка</span><span>Название</span><span>На панели задач и в трее</span></header>
+</main>
+<script>
+const names=[
+  ['Beatloop','Петля в форме буквы b и кнопка Play'],
+  ['Kiai','Вспышка в момент сильной доли'],
+  ['Orbitone','Пластинка и орбита курсора'],
+  ['Mapside','Карта с маршрутом между нотами']
+]
+names.forEach(([name,caption],i)=>{
+  const icon='<img src="'+name.toLowerCase()+'.svg" alt="'+name+'">'
+  document.querySelector('main').insertAdjacentHTML('beforeend','<article><b>0'+(i+1)+'</b>'+icon+'<div><h2>'+name+'</h2><p>'+caption+'</p></div><aside>'+icon.repeat(3)+'</aside></article>')
+})
+</script>
+</html>
