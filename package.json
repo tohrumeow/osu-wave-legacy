@@ -1,18 +1,40 @@
 {
   "dependencies": {
-    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
     "realm": "20.2.0"
   },
   "devDependencies": {
-    "electron": "45.7.0"
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
   },
   "name": "beatloop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
     "test": "node --test test.cjs",
-    "pack": "node pack.cjs"
+    "pack": "node pack.cjs",
+    "portable": "node pack.cjs && node mark.cjs && electron-builder --win portable --x64 --prepackaged dist/Beatloop --publish never"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "description": "Local music player for osu!stable and osu!lazer",
+  "author": "tohrumeow",
+  "build": {
+    "appId": "io.github.tohrumeow.beatloop",
+    "productName": "Beatloop",
+    "win": {
+      "icon": "dist/beatloop.ico"
+    },
+    "portable": {
+      "artifactName": "Beatloop.exe",
+      "unpackDirName": false,
+      "requestExecutionLevel": "user"
+    },
+    "directories": {
+      "output": "dist/portable"
+    }
+  },
+  "overrides": {
+    "tar": "8.1.8"
+  }
 }

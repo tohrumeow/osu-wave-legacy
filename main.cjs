@@ -7,13 +7,7 @@ let win,tray,mini=false,fullBounds,roots
 const library=createLibrary(()=>send('sync'))
 const config=join(app.getPath('userData'),'folders.json')
 function logo(){
-  const pixels=Buffer.alloc(64*64*4)
-  for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-    if(Math.hypot(x-31.5,y-31.5)>31)continue
-    const bar=[9,18,12].some((h,i)=>Math.abs(x-19-i*13)<4 && Math.abs(y-32)<h)
-    pixels.writeUInt32LE(bar?0xffffffff:0xffff5599,(y*64+x)*4)
-  }
-  return nativeImage.createFromBitmap(pixels,{width:64,height:64})
+  return nativeImage.createFromBitmap(require('./mark.cjs')(64),{width:64,height:64})
 }
 function mode(small){
   if(!mini) fullBounds=win.getBounds()
@@ -90,7 +84,7 @@ else app.whenReady().then(()=>{
   try{roots=JSON.parse(fs.readFileSync(config,'utf8'))}
   catch{roots=[join(app.getPath('appData'),'osu'),join(process.env.LOCALAPPDATA,'osu!','Songs')].filter(p=>fs.existsSync(p))}
   win=new BrowserWindow({width:1160,height:760,minWidth:820,minHeight:550,frame:false,icon,
-    backgroundColor:'#17141d',webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false}})
+    backgroundColor:'#141416',webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
   win.on('closed',()=>{library.close();app.quit()})

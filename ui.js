@@ -36,13 +36,16 @@ function drawRow(t,index){
   row.style.top=index*rowHeight+'px'
   row.classList.toggle('selected',t.audio===current?.audio)
   row.title=[t.artist+' — '+t.title,t.mapper].filter(Boolean).join(' · ')
+  const number=tag('span',String(index+1).padStart(2,'0'),'index')
+  const thumb=tag('span','','thumb')
+  row.append(number,thumb)
   if(t.cover){
     const img=new Image()
     img.alt=''
     img.decoding='async'
     img.onerror=()=>img.remove()
     img.src=t.cover
-    row.append(img)
+    thumb.append(img)
   }
   const meta=tag('div','','meta'),heart=tag('button')
   meta.append(tag('div',t.title),tag('small',t.artist))
@@ -74,7 +77,7 @@ function drawRow(t,index){
 
 // Only decode the cover art near the viewport, even in a five-digit library.
 const list=$('list')
-const rowHeight=76
+const rowHeight=64
 const rows=tag('div','','rows')
 function viewport(){
   if(!visible.length || !list.clientHeight)return
@@ -235,6 +238,7 @@ function select(t,play=false){
   update()
 }
 function update(){
+  document.body.classList.toggle('playing',!audio.paused)
   $('play').innerHTML=icon(audio.paused?'play':'pause')
   $('like').classList.toggle('active',fav.has(current?.audio))
   for(const row of rows.children){
@@ -275,6 +279,7 @@ function progress(){
   $('duration').textContent=clock(d/speeds[speed])
   $('seek').value=d?1000*audio.currentTime/d:0
   paint($('seek'))
+  surface.draw()
 }
 audio.ontimeupdate=audio.ondurationchange=audio.onemptied=progress
 $('seek').oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*$('seek').value/1000}

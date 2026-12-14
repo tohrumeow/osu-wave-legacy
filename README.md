@@ -2,9 +2,9 @@
 
 Локальный плеер для osu!stable и osu!lazer на Windows x64. Работает без запуска игры и входа в аккаунт.
 
-**[Скачать для Windows](https://github.com/tohrumeow/beatloop/releases/latest)** · [English](#english)
+**[Скачать Beatloop.exe для Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/Beatloop.exe)** · [English](#english)
 
-Распакуйте весь ZIP в отдельную папку и запустите `Beatloop.exe`. Сборка не подписана. Музыка и карты в архив не входят.
+Сохраните `Beatloop.exe` в удобное место и запустите двойным щелчком. Установка и отдельная папка рядом с EXE не нужны. При старте программа распаковывает компоненты во временную папку, это занимает несколько секунд. Настройки остаются в профиле Windows. Сборка без цифровой подписи. Музыка и карты в комплект не входят.
 
 ## Библиотека
 
@@ -25,6 +25,12 @@
 
 Переключайте скорость кнопками под обложкой, через меню трея или кнопкой между перемешиванием и предыдущим треком в мини-плеере. Повторное нажатие активного мода в основном окне возвращает 1×. Плеер сохраняет высоту звука и пересчитывает время с учётом скорости. Режим запоминается при смене песни и после перезапуска.
 
+## Оформление
+
+Кнопка с ползунками рядом с «Темы» открывает настройки курсора, вращения пластинки, зернистости и пиксельного фона. Сдвиньте ползунок влево до конца, чтобы выключить соответствующий эффект. Нажмите на обложку для просмотра исходного фона карты.
+
+Для перемотки нажмите на нужный участок звуковой волны или перетащите указатель. Волна вычисляется на компьютере. Для онлайн-превью, файлов свыше 32 МиБ, треков длиннее 20 минут и при недоступном декодере отображается обычная шкала.
+
 ## Темы мини-плеера
 
 В верхней панели откройте «Темы», выберите оформление и нажмите «Применить». Есть классика, четыре сезона, Хэллоуин, Звездопад и Валентинка.
@@ -39,7 +45,7 @@
 
 ## English
 
-Download and extract the [Windows x64 release](https://github.com/tohrumeow/beatloop/releases/latest), then run Beatloop.exe. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×) or DT (1.5×) below the artwork. Use «Темы» to customize the mini player. Left-click the tray icon for the floating player, right-click for controls. Russian interface. Online playback is limited to official previews.
+Download and run [Beatloop.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/Beatloop.exe). The unsigned portable app extracts its components to a temporary directory on startup. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×) or DT (1.5×) below the artwork. Use «Темы» to customize the mini player. Left-click the tray icon for the floating player, right-click for controls. Russian interface. Online playback is limited to official previews.
 
 ## Сборка
 
@@ -49,7 +55,7 @@ Windows x64, Node.js 24 и npm. Для Realm нужен нативный мод�
 npm ci
 npm test
 npm start
-npm run pack
+npm run portable
 ```
 
-Готовая папка — dist/Beatloop. Неофициальный проект, не связан с командой osu!. MIT распространяется на код Beatloop. Права на музыку, изображения и зависимости принадлежат их владельцам.
+Переносимая сборка будет в `dist/portable/Beatloop.exe`. Команда `npm run pack` отдельно собирает папку `dist/Beatloop` для разработки. Неофициальный проект, не связан с командой osu!. MIT распространяется на код Beatloop. Права на музыку, изображения и зависимости принадлежат их владельцам.

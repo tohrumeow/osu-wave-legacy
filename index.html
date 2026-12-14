@@ -2,23 +2,25 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src file: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' file:; img-src file: data: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
   <title>Beatloop</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="icons.js"></script>
   <script defer src="themes.js"></script>
+  <script defer src="surface.js"></script>
   <script defer src="ui.js"></script>
 </head>
 <body>
 <header>
   <strong><svg class="logo" viewBox="0 0 42 42" aria-hidden="true">
-    <circle cx="21" cy="21" r="20" fill="#ff66a8"/>
-    <circle cx="21" cy="21" r="16.8" fill="none" stroke="white" stroke-width="1.7"/>
-    <path d="M12 19v4m4.5-9v14m4.5-17v20m4.5-15v10m4.5-7v4" stroke="white" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="21" r="20.7" fill="#ff70a2"/>
+    <circle cx="21" cy="21" r="16.2" stroke="#15131a" stroke-width="2.25"/>
+    <path d="M16.3 12v18l14.4-9Z" fill="#15131a"/>
   </svg>beatloop</strong>
   <button id="online" data-icon="link" title="Открыть превью по ссылке на osu!">Превью</button>
   <button id="settings" data-icon="folder" title="Управление папками">Папки</button>
   <div class="spacer"></div>
+  <button id="appearance" data-icon="sliders" title="Оформление и курсор"></button>
   <button id="themes" data-icon="palette" title="Темы мини-плеера">Темы</button>
   <button id="mini" data-win="mini" data-icon="mini" title="Открыть поверх окон">Мини-плеер</button>
   <div class="system">
@@ -30,7 +32,13 @@
 <main>
   <aside id="player">
     <div id="art">
-      <img id="image" alt="">
+      <canvas id="halftone" aria-hidden="true"></canvas>
+      <div class="deck">
+        <div class="vinyl" aria-hidden="true"><div class="label"></div></div>
+        <button id="sleeve" title="Посмотреть обложку" aria-label="Посмотреть обложку">
+          <img id="image" alt="">
+        </button>
+      </div>
       <div class="veil"></div>
       <div class="ornaments"></div>
       <button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button>
@@ -43,6 +51,7 @@
       <button id="like" data-icon="heart" title="В любимые"></button>
     </div>
     <div class="time">
+      <canvas id="wave" aria-hidden="true"></canvas>
       <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
       <span id="elapsed">0:00</span><span id="duration">0:00</span>
     </div>
@@ -79,6 +88,16 @@
     <div id="list"><p>Читаем карты…</p></div>
   </section>
 </main>
+<dialog id="preferences">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>Оформление</h2>
+  <label>Курсор Beatloop<input id="customCursor" type="checkbox" checked></label>
+  <label>Вращение пластинки<input id="spin" type="checkbox" checked></label>
+  <label>Зернистость<input type="range" min="0" max="100" id="grain" value="48"></label>
+  <label>Пиксельный фон<input type="range" min="0" max="100" id="dots" value="55"></label>
+  <button id="defaults">По умолчанию</button>
+</dialog>
+<dialog id="coverView"><button class="exit" data-icon="close" title="Закрыть"></button><img id="wideCover" alt="Фон карты"></dialog>
 <dialog id="folders">
   <button class="exit" data-icon="close" title="Закрыть"></button>
   <h2>Папки с картами</h2>

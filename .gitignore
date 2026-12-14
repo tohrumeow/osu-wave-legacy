@@ -6,3 +6,5 @@ inspect.cjs
 *.png
 *.log
 *.tmp
+/Beatloop.exe
+.playwright-mcp/
