@@ -233,8 +233,12 @@ NC   ×1,5|NC   ×1.5|NC   1.5倍速
 Не удалось загрузить. Откройте карту на osu! и импортируйте .osz|Download unavailable. Open the map on osu! and import its .osz file.|取得できません。osu! から .osz をダウンロードして読み込んでください。
 Клавиши уже заняты|Already in use|使用中のキーです
 Нажмите сочетание|Press a shortcut|キーを押してください
-Нажмите сочетание для замены. Delete сбрасывает клавиши, Esc отменяет ввод.|Click a binding to change it. Delete clears it. Esc cancels.|変更するキーをクリックしてください。Delete で解除、Esc でキャンセル。
-Удерживайте Ctrl или Alt либо нажмите F1–F24|Use Ctrl or Alt, or press F1–F24|Ctrl か Alt を押しながら入力するか、F1～F24 を押してください
+Нажмите кнопку и любую клавишу. Повторный клик отменяет ввод. × снимает назначение.|Click a binding and press a key. Click again to cancel. × clears the binding.|ボタンをクリックしてキーを押します。再クリックでキャンセル、×で解除します。
+Снять назначение|Clear shortcut|割り当てを解除
+Клавиша недоступна|Key unavailable|使用できないキーです
+В плеере|Local only|アプリ内のみ
+Клавиши ввода в фоне|Use typing keys globally|入力キーもバックグラウンドで使う
+Назначенные клавиши могут перестать работать в других приложениях.|Assigned keys may stop working in other apps.|割り当てたキーが他のアプリで使えなくなる場合があります。
 Капсула на панели задач|Taskbar capsule|タスクバーのカプセル
 Свернуть до капсулы|Show capsule only|カプセルだけ表示
 превью|preview|試聴

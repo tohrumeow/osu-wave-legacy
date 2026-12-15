@@ -9,7 +9,7 @@
     "electron": "45.7.0"
   },
   "name": "beatloop",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "main": "src/main.cjs",
   "scripts": {
     "start": "electron .",

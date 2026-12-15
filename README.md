@@ -61,7 +61,9 @@ The capsule sits to the left of the system tray on the primary Windows taskbar. 
 
 ## Shortcuts
 
-Change bindings or turn off global shortcuts in **Settings → Shortcuts**.
+In **Settings → Shortcuts**, click the binding next to **Next** and press **Page Up**. No modifier is required. Click the same button again to cancel recording or **×** to clear a shortcut. Delete, Backspace and Esc can be assigned.
+
+With **Use global shortcuts** on, Windows can still reserve a key. **Local only** shortcuts work in the player. Single letters, digits and editing keys stay local by default. **Use typing keys globally** allows them to take over those keys in other apps. Avoid enabling it for keys you use to type. Standalone modifiers and keys without a Windows accelerator work locally when the keyboard sends them to the player.
 
 | Default | Action |
 | --- | --- |

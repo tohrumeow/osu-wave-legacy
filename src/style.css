@@ -364,6 +364,12 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
 #keyList button{font:12px Consolas,monospace;min-width:139px;height:26px;color:#e6dfe4;background:#ffffff0b}
 #keyList button:is(:hover,.recording){color:var(--pink);background:#ff80ab14}
 #keyList button.failed{color:#ff826a}
+#keyList div>span{flex:1}
+#keyList small{margin-left:7px;color:var(--pink);font-size:10px}
+#keyList .clearKey{min-width:26px;margin-left:5px;font:18px Manrope;background:none;color:#b8aeb9}
+#keyList .clearKey:disabled{opacity:.23}
+#typingWarning{font-size:12px;color:var(--pink)}
+#keyList{max-height:calc(100vh - 350px);overflow-y:auto}
 #resetKeys{color:var(--pink);margin-top:10px;padding-left:0}
 
 option{background:#24232a;color:#eee}

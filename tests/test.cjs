@@ -208,15 +208,33 @@ test('OWC catalogue preserves stages, tournament slots, map IDs and custom songs
   for(const url of Object.values(packs))assert.equal(new URL(url).origin,'https://packs.ppy.sh')
 })
 
-test('shortcuts are unique and single printable keys cannot be registered globally',()=>{
+test('shortcuts accept standalone keys and validate native accelerators separately',()=>{
   const {defaults,valid,accelerator}=require('../src/shortcuts.js')
   const combos=Object.values(defaults)
   assert.equal(combos.length,new Set(combos).size)
   assert.ok(combos.every(valid))
-  for(const key of ['A','Shift+A','Enter','Alt+Ctrl+9','Ctrl+Alt+1+2','F99'])assert.equal(valid(key),false)
+  for(const key of ['','Alt+Ctrl+9','Ctrl+Alt+1+2','F99','Ctrl+','unknown','ShiftLeft'])assert.equal(valid(key),false)
   assert.equal(accelerator({code:'KeyD',ctrlKey:true,altKey:true}),'Ctrl+Alt+D')
   assert.equal(accelerator({code:'ArrowLeft',ctrlKey:true,shiftKey:true}),'Ctrl+Shift+Left')
-  assert.equal(accelerator({code:'Space'}),'')
+  for(const [code,key] of Object.entries({Space:'Space',PageUp:'PageUp',PageDown:'PageDown',KeyA:'A',
+    Digit2:'2',Home:'Home',End:'End',Insert:'Insert',Tab:'Tab',Delete:'Delete',Enter:'Enter',Escape:'Escape',
+    ArrowDown:'Down',Slash:'/',Semicolon:';',NumpadAdd:'numadd',Numpad8:'num8',Backspace:'Backspace',
+    AudioVolumeMute:'VolumeMute',MediaTrackNext:'MediaNextTrack',F24:'F24'})){
+    assert.equal(accelerator({code}),key)
+    assert.ok(valid(key))
+    assert.ok(valid(accelerator({code,shiftKey:true})))
+  }
+  assert.equal(accelerator({code:'ControlLeft'}),'')
+  assert.equal(accelerator({code:'Unidentified'}),'')
+  assert.equal(accelerator({code:'NumpadEnter'}),'NumpadEnter')
+  assert.equal(accelerator({code:'PageUp',metaKey:true}),'Super+PageUp')
+})
+test('typing keys can be kept local while Page Up works in the background',()=>{
+  const {typing,format}=require('../src/shortcuts.js')
+  for(const key of ['A','Shift+A','Space','Tab','Backspace','Shift+5','num2',';'])assert.ok(typing(key))
+  for(const key of ['PageUp','PageDown','MediaNextTrack','Ctrl+Alt+D','F3'])assert.equal(typing(key),false)
+  assert.equal(format('PageUp'),'Page Up')
+  assert.equal(format('Ctrl+PageDown'),'Ctrl + Page Down')
 })
 test('library and tray can switch languages while retaining original track names',()=>{
   const {tr,setLanguage}=require('../src/i18n.js')
