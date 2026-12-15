@@ -14,6 +14,7 @@ copy('dist/bar-metrics.exe',join(app,'bar-metrics.exe'))
 for(const file of ['package.json','LICENSE','README.md'])
   copy(file,join(app,file))
 const files=[
+  'i18n.js','shortcuts.js','settings.js','tournaments.js','owc.json','packs.cjs',
   'main.cjs','preload.cjs','scan.cjs','library.cjs','watch.cjs','taskbar.cjs',
   'index.html','ui.js','style.css','themes.js','surface.js','nightcore.js','icons.js',
   'pill.html','pill.js','pill-preload.cjs',

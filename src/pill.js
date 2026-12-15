@@ -7,7 +7,7 @@ let art
 function drawVolume(){
   level.style.setProperty('--progress',level.value+'%')
   sound.innerHTML=icon(+level.value?'volume':'silent')
-  sound.title='Громкость '+level.value+'% · '+(level.hidden?'Показать ползунок':'Скрыть ползунок')
+  sound.title=tr('Громкость')+' '+level.value+'% · '+tr(level.hidden?'Показать ползунок':'Скрыть ползунок')
   sound.setAttribute('aria-label',sound.title)
 }
 sound.onclick=()=>{
@@ -35,10 +35,11 @@ cover.onerror=()=>{
   glow.removeAttribute('src')
 }
 capsule.listen(state=>{
+  if(state.language!==language())setLanguage(state.language)
   document.documentElement.classList.toggle('custom',state.customCursor)
   document.body.classList.toggle('playing',state.playing)
-  $('barReturn').title=state.label+' · Библиотека'
-  $('barMini').title=state.label+' · Мини-плеер'
+  $('barReturn').title=state.label+' · '+tr('Библиотека')
+  $('barMini').title=state.label+' · '+tr('Мини-плеер')
   $('barPlay').innerHTML=icon(state.playing?'pause':'play')
   if(art!==state.cover){
     art=state.cover

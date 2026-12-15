@@ -1,6 +1,9 @@
 const {contextBridge,ipcRenderer:ipc}=require('electron')
 contextBridge.exposeInMainWorld('player',{
   library:a=>ipc.invoke('library',a),
+  setup:(lang,keys)=>ipc.invoke('setup',lang,keys),
+  catalogue:()=>ipc.invoke('catalogue'),
+  map:(action,id)=>ipc.invoke('map',action,id),
   preview:id=>ipc.invoke('preview',id),
   wallpaper:()=>ipc.invoke('wallpaper'),
   status:state=>ipc.send('status',state),

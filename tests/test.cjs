@@ -178,3 +178,72 @@ test('warm start loads saved tracks, respects folder changes and reconciles new 
   assert.equal((await second.restore([dir],file)).tracks[0].title,'First')
   assert.equal((await second.refresh([dir])).tracks[0].title,'Changed')
 })
+
+test('importing another OWC map only rescans the download folder',async t=>{
+  const reads=[]
+  const library=createLibrary(()=>{},async roots=>{
+    reads.push(roots)
+    return roots.map(()=>({tracks:[],errors:[]}))
+  },()=>()=>{})
+  t.after(()=>library.close())
+  await library.refresh(['lazer','stable'],false)
+  const folders=['lazer','stable','OWC']
+  await library.refresh(folders,true,'OWC')
+  await library.refresh(folders,true,'OWC')
+  assert.deepEqual(reads,[['lazer','stable'],['OWC'],['OWC']])
+})
+
+test('OWC catalogue preserves stages, tournament slots, map IDs and custom songs',()=>{
+  const {rows,packs}=require('../src/owc.json')
+  assert.equal(new Set(rows.map(t=>t.year)).size,17)
+  assert.ok(rows.every(t=>t.title && t.mapId>0 && t.setId>0 && t.stage && t.slot>0))
+  assert.deepEqual([...new Set(rows.map(t=>t.mod))],['NM','HD','HR','DT','FM','TB'])
+  assert.equal(rows.filter(t=>t.year===2026).length,127)
+  assert.ok(rows.filter(t=>t.custom).length>=75)
+  const tb=rows.find(t=>t.year===2026 && t.stage==='Grand Finals' && t.mod==='TB')
+  assert.equal(tb.setId,2665984)
+  assert.equal(tb.custom,true)
+  assert.ok(rows.find(t=>t.setId===2658340).custom)
+  assert.equal(Object.keys(packs).length,28)
+  assert.equal(rows.filter(t=>packs[t.year+' '+t.stage]).length,492)
+  for(const url of Object.values(packs))assert.equal(new URL(url).origin,'https://packs.ppy.sh')
+})
+
+test('shortcuts are unique and single printable keys cannot be registered globally',()=>{
+  const {defaults,valid,accelerator}=require('../src/shortcuts.js')
+  const combos=Object.values(defaults)
+  assert.equal(combos.length,new Set(combos).size)
+  assert.ok(combos.every(valid))
+  for(const key of ['A','Shift+A','Enter','Alt+Ctrl+9','Ctrl+Alt+1+2','F99'])assert.equal(valid(key),false)
+  assert.equal(accelerator({code:'KeyD',ctrlKey:true,altKey:true}),'Ctrl+Alt+D')
+  assert.equal(accelerator({code:'ArrowLeft',ctrlKey:true,shiftKey:true}),'Ctrl+Shift+Left')
+  assert.equal(accelerator({code:'Space'}),'')
+})
+test('library and tray can switch languages while retaining original track names',()=>{
+  const {tr,setLanguage}=require('../src/i18n.js')
+  for(const [code,expected] of [['ja','ライブラリ'],['en','Library'],['invalid','Библиотека']]){
+    setLanguage(code)
+    assert.equal(tr('Библиотека'),expected)
+    assert.equal(tr('A Capriccio in Blue'),'A Capriccio in Blue')
+  }
+})
+
+test('download refuses arbitrary pack links and rejects invalid imports',async()=>{
+  const {unpack,download}=require('../src/packs.cjs')
+  for(const url of ['https://example.org/1.zip','https://packs.ppy.sh.example.org/a.zip','file:///map.zip']){
+    await assert.rejects(download(url,1))
+  }
+  await assert.rejects(unpack(Buffer.from('not a zip'),'invalid'))
+})
+
+test('stable exposes the identifiers used for matching tournament tracks',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-owc-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const folder=path.join(dir,'123')
+  fs.mkdirSync(folder)
+  fs.writeFileSync(path.join(folder,'audio.mp3'),'')
+  fs.writeFileSync(path.join(folder,'map.osu'),'[General]\nAudioFilename: audio.mp3\n[Metadata]\nBeatmapID:456\nBeatmapSetID:123\n')
+  const {tracks}=scan([dir])
+  assert.equal(tracks[0].mapId,456)
+  assert.equal(tracks[0].setId,123)
+})

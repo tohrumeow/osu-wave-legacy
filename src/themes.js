@@ -75,7 +75,7 @@ const themes=(()=>{
     decorate(sample,draft)
     picture(sample.querySelector('img'),draft.photo)
     sample.querySelector('b').textContent=track?.title||'osu!wave'
-    sample.querySelector('small').textContent=track?.artist||'Мини-плеер'
+    sample.querySelector('small').textContent=track?.artist||tr('Мини-плеер')
     sample.querySelector('.sample-speed').textContent=get('miniSpeed').textContent
     sample.querySelector('.sample-controls span:nth-child(3)').innerHTML=get('play').innerHTML
     sample.querySelector('.sample-controls span:first-child').classList.toggle('active',get('shuffle').classList.contains('active'))
@@ -95,7 +95,7 @@ const themes=(()=>{
       button.style.setProperty('--color',t.accent)
       button.innerHTML=t.motif==='none'?icon('image'):symbol(t.motif)
       const name=document.createElement('span')
-      name.textContent=t.name
+      name.textContent=custom.includes(t)?t.name:tr(t.name)
       button.append(name)
       button.classList.toggle('selected',t.id===theme.id)
       if(t.id===theme.id)button.insertAdjacentHTML('beforeend',icon('check'))
@@ -104,7 +104,11 @@ const themes=(()=>{
     }
     preview()
   }
-  for(const [key,[name]] of Object.entries(motifs))get('motif').add(new Option(name,key))
+  function translate(){
+    get('motif').replaceChildren()
+    for(const [key,[name]] of Object.entries(motifs))get('motif').add(new Option(tr(name),key))
+  }
+  translate()
   for(const key of ['tint','accent','motif','shade']){
     get(key).oninput=()=>{
       draft[key]=get(key).value
@@ -126,7 +130,7 @@ const themes=(()=>{
   }
   function save(){
     const old=custom.find(t=>t.id===draft.id)
-    const name=get('themeName').value.trim()||'Моя тема '+(custom.length+1)
+    const name=get('themeName').value.trim()||tr('Моя тема')+' '+(custom.length+1)
     const replace=old && name===old.name
     const saved={...draft,name,id:replace?old.id:crypto.randomUUID()}
     if(replace)custom[custom.indexOf(old)]=saved
@@ -158,7 +162,7 @@ const themes=(()=>{
     get('studio').showModal()
     get('choices').querySelector('.selected').scrollIntoView({block:'nearest'})
   }
-  return {setTrack(t){
+  return {translate,setTrack(t){
     track=t
     render()
     if(get('studio').open)preview()

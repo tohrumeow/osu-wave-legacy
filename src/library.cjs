@@ -59,8 +59,9 @@ function createLibrary(notify,read=readSources,watch=watchLibrary){
     await fs.writeFile(filename+'.tmp',body)
     await fs.rename(filename+'.tmp',filename)
   }
-  async function refresh(roots,automatic){
+  async function refresh(roots,automatic,updatedRoot){
     sync(roots)
+    if(sources.has(updatedRoot))sources.get(updatedRoot).dirty=true
     const changed=roots.filter(root=>!automatic||sources.get(root).dirty)
     if(automatic && !changed.length)return
     for(const root of changed){

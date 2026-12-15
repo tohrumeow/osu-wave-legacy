@@ -12,16 +12,39 @@
 
 ## Библиотека
 
-- При первом запуске плеер проверяет `%APPDATA%\osu` и `%LOCALAPPDATA%\osu!\Songs`. Кнопка папки добавляет другие расположения. Для stable выберите Songs или корневую папку игры, для lazer — каталог с client.realm и files. Плеер следит за подключёнными папками в фоне. После импорта в osu! подождите несколько секунд. При массовом импорте обработка может занять больше времени. Файлы .osz нужно сначала импортировать в игру. Кнопка ↻ запускает полную проверку вручную.
+- При первом запуске плеер проверяет `%APPDATA%\osu` и `%LOCALAPPDATA%\osu!\Songs`. Кнопка папки добавляет другие расположения. Для stable выберите Songs или корневую папку игры, для lazer — каталог с client.realm и files. Плеер следит за подключёнными папками в фоне. После импорта в osu! подождите несколько секунд. При массовом импорте обработка может занять больше времени. Нажмите `.osz`, чтобы импортировать отдельную карту прямо в плеер. Кнопка ↻ запускает полную проверку вручную.
 - Начните вводить название, исполнителя или имя маппера. Нажмите на трек, чтобы играть по текущему списку. Сердечко добавляет в любимые. Пробел переключает паузу.
 - В основном окне «Мини-плеер» открывает окно поверх остальных приложений. Перетаскивайте его за обложку. Кнопка списка возвращает библиотеку.
-- С началом воспроизведения у часов появляется капсула. Она остаётся доступной на паузе, в библиотеке и рядом с мини-плеером. Кнопка «На панель» оставляет только капсулу. Она располагается поверх свободного места на основной панели Windows, слева от системных значков. Если места мало, она поднимается над панелью. Поверх полноэкранных игр капсула не показывается.
-- Чтобы убрать капсулу, щёлкните по ней правой кнопкой и выберите «Скрыть с панели задач» или нажмите прямо по ней колёсиком. Воспроизведение продолжится. Вернуть её можно через меню значка у часов, настройку «Оформление → Плеер на панели задач» или кнопку «На панель». Выбор сохраняется после перезапуска.
+- С началом воспроизведения у часов появляется капсула. Она остаётся доступной на паузе, в библиотеке и рядом с мини-плеером. Кнопка «Капсула» с овальным значком показывает или скрывает её независимо от основного окна. Розовый цвет показывает, что капсула включена. Чтобы оставить только её, выберите «Оставить только капсулу» в меню трея. Она располагается поверх свободного места на основной панели Windows, слева от системных значков. Если места мало, она поднимается над панелью. Поверх полноэкранных игр капсула не показывается.
+- Чтобы убрать капсулу, щёлкните по ней правой кнопкой и выберите «Скрыть с панели задач» или нажмите прямо по ней колёсиком. Воспроизведение продолжится. Вернуть её можно через меню значка у часов, настройку «Оформление → Плеер на панели задач» или кнопку «Капсула». Выбор сохраняется после перезапуска.
 - Нажмите на обложку в капсуле, чтобы вернуть библиотеку. Индикатор рядом открывает мини-плеер. Наведите мышь на обложку, чтобы увидеть название. Нажмите на динамик, чтобы открыть ползунок громкости. Он останется открытым до следующего нажатия на динамик, даже если увести курсор или сменить трек. Колёсико меняет громкость в обоих режимах. Правая кнопка мыши открывает меню. В узком режиме часть кнопок доступна через меню.
 - Для размещения капсулы встроенный компонент bar-metrics считывает координаты кнопок панели задач через Windows UI Automation. Он работает только в этом режиме. Плеер не меняет настройки Проводника.
 - Стрелка вниз скрывает окно в трей. Наведите мышь на значок с розовым ободком у часов для названия песни. Левый щелчок открывает мини-плеер или возвращает скрытую библиотеку, правый — меню. Windows может поместить значок в скрытые. Крестик основного окна завершает работу.
 - «Превью» принимает номер набора или ссылку вида https://osu.ppy.sh/beatmapsets/41823. Воспроизводится только доступный публичный фрагмент. Для полной версии нужна локальная карта. Список превью действует до закрытия приложения.
 - Список отсортирован от новых треков к старым. Для stable берётся дата создания папки карты, для lazer — дата импорта. Кнопка «Сначала новые» переключает сортировку по названию.
+
+## OWC и Custom Songs
+
+На вкладке **OWC** выберите турнир от OWC #1 до OWC 2026. Можно отфильтровать список по этапу и слоту (NM, HD, HR, DT, FM или TB). **Custom Songs** объединяет оригинальные песни, написанные для OWC. Фильтр DT выбирает карты турнирного пула. Скорость воспроизведения меняется отдельно.
+
+Если карта есть в stable, lazer или загрузках плеера, звучит полный трек. «На диске» оставляет в списке только такие записи. Для остальных карт по нажатию доступно официальное короткое превью, если оно опубликовано. При просмотре списка плеер запрашивает недостающие обложки с серверов osu!.
+
+- Розовая стрелка скачивает выбранную карту из официального пакета OWC 2023–2026 на `packs.ppy.sh`. Весь пакет на диск не сохраняется.
+- Стрелка наружу открывает страницу карты на osu!. Если прямой загрузки нет, скачайте файл на сайте и нажмите `.osz` в плеере. Сайт может попросить войти в аккаунт.
+- Плеер сохраняет исходный архив и файлы для воспроизведения в `%APPDATA%\beatloop\OWC`. Кнопка папки рядом с `.osz` открывает загрузки. Лимит архива — 128 МиБ. Импорт в плеер не меняет папки игры.
+
+## Язык и горячие клавиши
+
+Нажмите значок с ползунками рядом с «Темы». Вверху можно выбрать **Русский**, **English** или **日本語**. На вкладке «Горячие клавиши» щёлкните по сочетанию и нажмите новое. Delete снимает назначение, Esc отменяет ввод. Если клавиши заняты другой программой, они подсвечены. Выключите «Работают в фоне», чтобы сочетания действовали только в активном окне плеера.
+
+| Клавиши по умолчанию | Действие |
+| --- | --- |
+| Ctrl + Alt + 1 / 2 / 3 / 4 | HT / 1× / DT / NC |
+| Ctrl + Alt + пробел | Воспроизведение или пауза |
+| Ctrl + Alt + ← / → | Предыдущий или следующий трек |
+| Ctrl + Alt + M | Открыть мини-плеер или вернуться к предыдущему виду |
+| Ctrl + Alt + B | Показать или скрыть капсулу |
+| Ctrl + Alt + L | Открыть библиотеку |
 
 ## Скорость
 
@@ -56,7 +79,9 @@
 
 ## English
 
-Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe). The unsigned app extracts components only once per build to %LOCALAPPDATA%\\Beatloop\\releases and loads a local library cache on subsequent launches. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×), DT (1.5×) or NC (1.5× with raised pitch and optional synchronized drums). Playback automatically shows a compact controller on the taskbar. Right-click it and select «Скрыть с панели задач» to hide it. The tray menu can restore it. Use «На панель» for a controller-only view. Use «Темы» to customize the mini player. Left-click the tray icon for the floating player, right-click for controls. Russian interface. Online playback is limited to official previews.
+Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe). The unsigned app extracts components only once per build to %LOCALAPPDATA%\\Beatloop\\releases and loads a local library cache on subsequent launches. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×), DT (1.5×) or NC (1.5× with raised pitch and optional synchronized drums). Open settings with the sliders icon and select English, Русский or 日本語. Use Shortcuts to change bindings or disable global shortcuts. Ctrl + Alt + 1, 2, 3 or 4 sets HT, normal speed, DT or NC. Ctrl + Alt + M toggles the floating mini player. Ctrl + Alt + B toggles the taskbar capsule. Ctrl + Alt + L returns to your library.
+
+Browse OWC by year, round and mod. Custom Songs lists original OWC commissions. Local maps play in full. Other maps play short previews when available. Click the download arrow to fetch a single map from an official tournament pack (2023–2026), or open the map on osu! and import a downloaded .osz file. The player keeps its own copies in `%APPDATA%\beatloop\OWC`.
 
 ## Исходный код
 
@@ -66,6 +91,10 @@ Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/bea
 | [src/assets](src/assets) | Значок приложения и курсоры |
 | [scripts](scripts) | Сборка EXE, загрузчик и определение положения панели Windows |
 | [tests](tests) | Тесты и генератор тестовой базы lazer |
+
+### Источники данных
+
+[Каталог](src/owc.json) создан из таблиц [osu! World Cup](https://osu.ppy.sh/wiki/en/Tournaments/OWC) и [Bespoke music](https://osu.ppy.sh/wiki/en/Community/Bespoke_music). Авторы — участники [osu! wiki](https://github.com/ppy/osu-wiki), лицензия [CC BY-NC 4.0](https://github.com/ppy/osu-wiki/blob/master/LICENCE.md). Данные преобразованы в JSON, объединены по ID, дополнены номерами слотов и метками оригинальных песен. Команда `npm run sync:owc` заново собирает каталог из исходных таблиц. Музыка и обложки в репозитории отсутствуют.
 
 ## Сборка
 

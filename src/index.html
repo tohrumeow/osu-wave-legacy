@@ -5,11 +5,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' file:; img-src file: data: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
   <title>osu!wave</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="i18n.js"></script>
+  <script defer src="shortcuts.js"></script>
   <script defer src="icons.js"></script>
   <script defer src="themes.js"></script>
   <script defer src="surface.js"></script>
   <script defer src="nightcore.js"></script>
+  <script defer src="tournaments.js"></script>
   <script defer src="ui.js"></script>
+  <script defer src="settings.js"></script>
 </head>
 <body>
 <header>
@@ -17,10 +21,12 @@
   <button id="online" data-icon="link" title="Открыть превью по ссылке на osu!">Превью</button>
   <button id="settings" data-icon="folder" title="Управление папками">Папки</button>
   <div class="spacer"></div>
-  <button id="appearance" data-icon="sliders" title="Оформление и курсор"></button>
+  <button id="appearance" data-icon="sliders" title="Настройки и горячие клавиши"></button>
   <button id="themes" data-icon="palette" title="Темы мини-плеера">Темы</button>
-  <button id="mini" data-win="mini" data-icon="mini" title="Открыть поверх окон">Мини-плеер</button>
-  <button id="bar" data-win="bar" data-icon="bar" title="Оставить только капсулу у часов">На панель</button>
+  <div class="modes">
+    <button id="mini" data-win="mini" title="Открыть мини-плеер поверх окон"><span class="mini-shape" aria-hidden="true"></span>Мини-плеер</button>
+    <button id="bar" data-win="toggleBar" aria-pressed="false" title="Показать на панели задач"><span class="bar-shape" aria-hidden="true"></span>Капсула</button>
+  </div>
   <div class="system">
     <button data-win="min" data-icon="min" title="Свернуть"></button>
     <button data-win="hide" data-icon="down" title="Скрыть в трей"></button>
@@ -74,8 +80,11 @@
     <button id="miniSpeed" title="Переключить скорость">1×</button>
   </aside>
   <section>
-    <div class="line"><h2>Библиотека</h2><span id="count"></span>
+    <div class="line"><h2 id="libraryTitle">Библиотека</h2>
+      <select id="year" aria-label="Год турнира" hidden></select><span id="count"></span>
       <button id="sort" data-icon="sort" title="Сменить сортировку"><span></span></button>
+      <button id="importMap" data-icon="import" title="Импорт карты">.osz</button>
+      <button id="downloads" data-icon="folder" title="Открыть загрузки" hidden></button>
       <button id="refresh" title="Обновить вручную" data-icon="refresh"></button>
     </div>
     <label class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Трек, исполнитель или маппер" aria-label="Поиск"></label>
@@ -84,13 +93,23 @@
       <button data-filter="stable">stable</button>
       <button data-filter="lazer">lazer</button>
       <button data-filter="fav" data-icon="heart">Любимые</button>
+      <button data-filter="owc" data-icon="cup">OWC</button>
+      <button data-filter="custom" title="Оригинальные треки, написанные для OWC">Custom Songs</button>
     </nav>
+    <div id="pool" hidden>
+      <select id="stage" aria-label="Этап"></select>
+      <select id="mod" aria-label="Мод"></select>
+      <button id="onDisk" data-icon="check" title="Только полные треки" aria-pressed="false">На диске</button>
+    </div>
     <div id="list"><p>Читаем карты…</p></div>
   </section>
 </main>
 <dialog id="preferences">
   <button class="exit" data-icon="close" title="Закрыть"></button>
-  <h2>Оформление</h2>
+  <h2>Настройки</h2>
+  <label>Язык<select id="lang"><option value="ru">Русский</option><option value="en">English</option><option value="ja">日本語</option></select></label>
+  <div class="tabs"><button class="active" id="lookTab">Оформление</button><button id="keyTab">Горячие клавиши</button></div>
+  <div id="lookPane">
   <label>Плеер на панели задач<input id="taskbar" type="checkbox" checked></label>
   <label>Курсор osu!wave<input id="customCursor" type="checkbox" checked></label>
   <label>Вращение пластинки<input id="spin" type="checkbox" checked></label>
@@ -98,6 +117,13 @@
   <label>Зернистость<input type="range" min="0" max="100" id="grain" value="48"></label>
   <label>Пиксельный фон<input type="range" min="0" max="100" id="dots" value="55"></label>
   <button id="defaults">По умолчанию</button>
+  </div>
+  <div id="keyPane" hidden>
+    <label>Работают в фоне<input id="global" type="checkbox"></label>
+    <p id="keyHint"></p>
+    <div id="keyList"></div>
+    <button id="resetKeys">По умолчанию</button>
+  </div>
 </dialog>
 <dialog id="coverView"><button class="exit" data-icon="close" title="Закрыть"></button><img id="wideCover" alt="Фон карты"></dialog>
 <dialog id="folders">

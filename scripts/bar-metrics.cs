@@ -19,6 +19,8 @@ class BarMetrics {
     static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")]
     static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")]
+    static extern bool IsIconic(IntPtr hwnd);
     [StructLayout(LayoutKind.Sequential)]
     struct Point { public int X, Y; }
     [DllImport("user32.dll")]
@@ -34,7 +36,7 @@ class BarMetrics {
         if(!GetWindowRect(bar,out r))return "missing";
         Rect bounds;
         var foreground=GetForegroundWindow();
-        if(GetWindowRect(foreground,out bounds) && bounds.Left<=r.Left && bounds.Right>=r.Right &&
+        if(foreground!=bar && !IsIconic(foreground) && GetWindowRect(foreground,out bounds) && bounds.Left<=r.Left && bounds.Right>=r.Right &&
            bounds.Top<=0 && bounds.Bottom>=r.Bottom){
             var cls=new StringBuilder(128);
             GetClassName(foreground,cls,cls.Capacity);
@@ -74,7 +76,23 @@ class BarMetrics {
             try{next=Read(debug);}catch(Exception){next="missing";}
             if(next!=last)Console.WriteLine(next);
             last=next;
-            if(!debug)Thread.Sleep(2200);
+            if(!debug){
+                // The shell can jump ahead during minimize. Check z-order cheaply
+                // between full UI Automation scans, without re-reading every button.
+                string[] fields=next.Split(' ');
+                if(fields.Length!=5){Thread.Sleep(650);continue;}
+                IntPtr bar=FindWindow("Shell_TrayWnd",null);
+                var spot=new Point {X=int.Parse(fields[2])-50,Y=(int.Parse(fields[1])+int.Parse(fields[3]))/2};
+                for(int i=0;i<22;i++){
+                    Thread.Sleep(100);
+                    bool covered=GetAncestor(WindowFromPoint(spot),2)==bar;
+                    string state=covered?"1":"0";
+                    if(fields[4]==state)continue;
+                    fields[4]=state;
+                    last=string.Join(" ",fields);
+                    Console.WriteLine(last);
+                }
+            }
         }while(!debug);
     }
 }

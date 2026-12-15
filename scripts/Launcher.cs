@@ -17,6 +17,11 @@ static class Launcher {
     static readonly string Release=Path.Combine(Root,Build.Id);
     static readonly string Exe=Path.Combine(Release,"osu-wave.exe");
 
+    static string Localize(string ru,string en,string ja){
+        var lang=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return lang=="ru"?ru:lang=="ja"?ja:en;
+    }
+
     static bool Ready(){
         return File.Exists(Exe) && File.Exists(Path.Combine(Release,"resources","app","src","main.cjs"))
             && File.Exists(Path.Combine(Release,"resources","app","bar-metrics.exe"))
@@ -38,7 +43,7 @@ static class Launcher {
                     if(entry.Name.Length==0)continue;
                     string path=Path.GetFullPath(Path.Combine(staging,entry.FullName));
                     if(!path.StartsWith(staging+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("Путь вне папки приложения");
+                            throw new InvalidDataException(Localize("Путь вне папки приложения","Invalid application path","アプリのパスが無効です"));
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     using(var input=entry.Open())
                     using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
@@ -73,7 +78,7 @@ static class Launcher {
             var label=new Label{Left=22,Top=15,Width=300,Height=34,ForeColor=Color.White,
                 Font=new Font("Segoe UI",13,FontStyle.Bold),Text="osu!wave"};
             var subtitle=new Label{Left=24,Top=49,Width=290,Height=25,ForeColor=Color.Silver,
-                Font=new Font("Segoe UI",9),Text="Первый запуск…"};
+                Font=new Font("Segoe UI",9),Text=Localize("Первый запуск…","First launch…","初回起動中…")};
             var line=new Panel{Left=0,Top=82,Height=4,Width=1,BackColor=Color.FromArgb(255,104,161)};
             form.Controls.AddRange(new Control[]{label,subtitle,line});
             Exception failure=null;
@@ -82,7 +87,7 @@ static class Launcher {
             form.Shown+=async (sender,args)=>{
                 var progress=new Progress<int>(value=>{
                     line.Width=form.ClientSize.Width*value/100;
-                    subtitle.Text="Подготовка первого запуска     "+value+" %";
+                    subtitle.Text=Localize("Подготовка первого запуска","Preparing first launch","初回起動の準備中")+"     "+value+" %";
                 });
                 try{await Task.Run(()=>Unpack(progress));}
                 catch(Exception ex){failure=ex;}
@@ -102,7 +107,7 @@ static class Launcher {
                 start.Arguments="\""+args[0]+"\"";
             Process.Start(start);
         }catch(Exception e){
-            MessageBox.Show("Не удалось открыть плеер.\n"+e.Message,"osu!wave",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            MessageBox.Show(Localize("Не удалось открыть плеер.","Could not start the player.","プレイヤーを起動できません。")+"\n"+e.Message,"osu!wave",MessageBoxButtons.OK,MessageBoxIcon.Error);
         }
     }
 }
