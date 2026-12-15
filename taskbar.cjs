@@ -17,13 +17,6 @@ function placement(display,gap){
   return {x:area.x+area.width-170,y:area.y+area.height-38,width:162,height:32}
 }
 
-function capsule(width,height){
-  const r=height/2
-  return Array.from({length:height},(_,y)=>{
-    const x=Math.round(r-Math.sqrt(r*r-(y+.5-r)**2))
-    return {x,y,width:width-2*x,height:1}
-  })
-}
 function attach(win,screen){
   const exe=join(__dirname,'bar-metrics.exe')
   const child=spawn(existsSync(exe)?exe:join(__dirname,'dist','bar-metrics.exe'),[],{windowsHide:true})
@@ -36,7 +29,9 @@ function attach(win,screen){
     const gap=right>x && bottom>y ? screen.screenToDipRect(null,{x,y,width:right-x,height:bottom-y}):null
     const rect=placement(screen.getPrimaryDisplay(),gap)
     win.setBounds(rect)
-    win.setShape(capsule(rect.width,rect.height))
+    // Windows can make the native host taller than the available taskbar gap.
+    // Size the visible pill independently and keep the remaining pixels clear.
+    win.webContents.send('pill-height',rect.height)
     // On Windows a hidden window can lose its topmost flag when shown.
     if(!win.isVisible())win.showInactive()
     if(!win.isAlwaysOnTop()||covered){
@@ -55,7 +50,6 @@ function attach(win,screen){
     closed=true
     clearTimeout(timer)
     screen.off('display-metrics-changed',relayout)
-    if(!win.isDestroyed())win.setShape([])
     lines.close()
     child.stdin.end()
   }

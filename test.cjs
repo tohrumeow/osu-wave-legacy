@@ -111,19 +111,20 @@ test('lazer: import from a live synthetic Realm while it stays open',{timeout:20
 const {placement}=require('./taskbar.cjs')
 const {parseTiming,nextHit}=require('./nightcore.js')
 
-test('Windows icon frames have a transparent surround, dark record and pink rim',()=>{
+test('Windows icon frames have a transparent surround, dark disc, white play symbol and pink rim',()=>{
   const bitmap=require('./mark.cjs')
   for(const size of [16,24,32,64,256]){
     const bytes=bitmap(size)
     assert.equal(bytes.length,size*size*4)
     assert.equal(bytes[3],0)
-    let pink=0,vinyl=0
+    let pink=0,disc=0,white=0
     for(let i=0;i<bytes.length;i+=4){
       const [b,g,r,a]=bytes.subarray(i,i+4)
       if(a>180 && r>b && b>g && r-g>40)pink++
-      if(a===255 && Math.max(r,g,b)<90)vinyl++
+      if(a===255 && Math.max(r,g,b)<90)disc++
+      if(a===255 && Math.min(r,g,b)>240)white++
     }
-    assert.ok(pink>size*size*.05 && vinyl>size*size*.12)
+    assert.ok(pink>size*size*.05 && disc>size*size*.2 && white>size*size*.03)
   }
 })
 
@@ -132,6 +133,9 @@ test('taskbar uses space left of the notification area and fits smaller gaps',()
   assert.deepEqual(placement(display,{x:1181,y:1032,width:513,height:48}),
     {x:1524,y:1040,width:162,height:32})
   assert.equal(placement(display,{x:1440,y:1032,width:150,height:48}).width,134)
+  const short=placement({...display,workArea:{...display.workArea,height:1050}},{x:1181,y:1050,width:513,height:30})
+  assert.equal(short.height,26)
+  assert.equal(short.y,1052)
   for(const gap of [null,{x:1630,y:1032,width:120,height:48}]){
     const box=placement(display,gap)
     assert.ok(box.y+box.height<=display.workArea.height)

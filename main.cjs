@@ -62,8 +62,9 @@ function syncBar(){
     return
   }
   if(!pill){
-    pill=new BrowserWindow({width:162,height:32,show:false,frame:false,resizable:false,
-      focusable:false,skipTaskbar:true,hasShadow:false,backgroundColor:'#08080a',
+    pill=new BrowserWindow({width:162,height:32,minWidth:1,minHeight:1,show:false,frame:false,resizable:false,
+      focusable:false,skipTaskbar:true,hasShadow:false,thickFrame:false,roundedCorners:false,
+      transparent:true,backgroundColor:'#00000000',
       webPreferences:{preload:join(__dirname,'pill-preload.cjs'),sandbox:true}})
     pill.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     pill.webContents.on('will-navigate',e=>e.preventDefault())
