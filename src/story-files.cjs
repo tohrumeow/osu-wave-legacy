@@ -82,8 +82,8 @@ async function get(t,load){
     if(await archived(archive,load,files)&&!load)return true
   }
   const osb=[...files.keys()].find(name=>script.test(name))
-  if(!load)return !!osb
   const text=osb?await small(files.get(osb)):''
+  if(!load)return /^(?:Sprite|Animation|Video|1|4|6),/im.test(text)
   if(!text&&!embedded)return null
   const urls={}
   for(const [name,file] of files)if(media.test(name))urls[name]=pathToFileURL(file).href

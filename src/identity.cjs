@@ -2,7 +2,7 @@ const fs=require('node:fs')
 const {join}=require('node:path')
 const {identify,redirect}=require('./oauth.cjs')
 const {connect}=require('./profile.cjs')
-function identity(directory,storage,open,login=identify,lookup=connect){
+function identity(directory,storage,open,login=identify,lookup=connect,siteLogin){
   const file=join(directory,'profile.bin')
   let account=null,pending,refreshing=false
   try{
@@ -27,12 +27,12 @@ function identity(directory,storage,open,login=identify,lookup=connect){
       account=null
       return {account:null}
     }
-    if(action==='login'&&!pending&&!account){
+    if((action==='login'||action==='site')&&!pending&&!account){
       if(!storage.isEncryptionAvailable())return {error:'storage'}
       const controller=pending=new AbortController()
       const timer=setTimeout(()=>controller.abort(),180000)
       try{
-        const {id,username}=await login(value,open,controller.signal)
+        const {id,username}=action==='site'?await siteLogin(controller.signal):await login(value,open,controller.signal)
         if(controller.signal.aborted)return {error:'cancelled'}
         const data=await lookup(String(id)).catch(()=>null)
         if(controller.signal.aborted)return {error:'cancelled'}

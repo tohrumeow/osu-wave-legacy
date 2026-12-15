@@ -15,7 +15,7 @@ for(const file of ['package.json','LICENSE','README.md'])
   copy(file,join(app,file))
 copy('src/assets/owc',join(app,'src/assets/owc'))
 const files=[
-  'identity.cjs','oauth.cjs','story-files.cjs','storyboard.js','visuals.js','profile.css',
+  'identity.cjs','site-login.cjs','oauth.cjs','story-files.cjs','storyboard.js','visuals.js','profile.css',
   'profile.cjs','music.js','shelf.js','shelf.css','account.js',
   'i18n.js','shortcuts.js','settings.js','tournaments.js','owc.json','packs.cjs',
   'main.cjs','preload.cjs','scan.cjs','library.cjs','watch.cjs','taskbar.cjs',

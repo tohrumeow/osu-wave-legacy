@@ -78,7 +78,22 @@ const account=(()=>{
     $('connect').showModal()
     $('username').select()
   }
-  function signIn(){
+  async function signIn(){
+    if(loggingIn)return
+    loggingIn=true
+    $('signIn').disabled=true
+    const result=await identity('site')
+    loggingIn=false
+    $('signIn').disabled=false
+    if(!result?.account){
+      if(result?.error!=='cancelled')toast(tr('Войти не удалось. Попробуйте ещё раз.'))
+      return
+    }
+    owner=result.account
+    updateMenu()
+    visit()
+  }
+  function oauth(){
     if(loggingIn)return
     $('authStatus').textContent=''
     $('oauthSetup').hidden=false
@@ -93,6 +108,7 @@ const account=(()=>{
     for(const [id,action] of Object.entries({goHome:()=>visit(),findUser:search,privacyButton:()=>$('privacy').showModal(),signIn,signOut:disconnect})){
       $(id).onclick=()=>{menu.hidePopover();action()}
     }
+    $('oauthAlternative').onclick=()=>{$('privacy').close();oauth()}
     $('authPrivacy').onclick=()=>$('privacy').showModal()
     $('policy').onclick=()=>identity('policy')
     $('register').onclick=()=>identity('register')

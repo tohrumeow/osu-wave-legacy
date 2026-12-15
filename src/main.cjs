@@ -256,6 +256,15 @@ ipcMain.handle('library',async(_,action)=>{
   if(result && !result.errors.length)await library.save(paths,cache).catch(()=>{})
   return visibleLibrary(result)
 })
+ipcMain.handle('clip',async(event,action)=>{
+  if(!trusted(event))return
+  if(action==='showcase')return shell.openExternal('https://youtu.be/ePQsG88r0dg')
+  if(action!=='choose')return
+  const result=await dialog.showOpenDialog(win,{properties:['openFile'],
+    filters:[{name:'Video',extensions:['mp4','m4v','webm','mov','mkv','avi']}]})
+  const file=result.filePaths[0]
+  if(!result.canceled&&/\.(mp4|m4v|webm|mov|mkv|avi)$/i.test(file))return pathToFileURL(file).href
+})
 ipcMain.handle('wallpaper',async()=>{
   const result=await dialog.showOpenDialog(win,{title:tr('Фон мини-плеера'),properties:['openFile'],
     filters:[{name:tr('Изображения'),extensions:['png','jpg','jpeg','webp']}]})
@@ -287,7 +296,7 @@ ipcMain.on('window',(_,cmd)=>{
 })
 if(!app.requestSingleInstanceLock())app.quit()
 else app.whenReady().then(()=>{
-  identity=require('./identity.cjs')(app.getPath('userData'),safeStorage,url=>shell.openExternal(url))
+  identity=require('./identity.cjs')(app.getPath('userData'),safeStorage,url=>shell.openExternal(url),undefined,undefined,signal=>require('./site-login.cjs').siteLogin(win,signal))
   const ses=session.defaultSession
   ses.setPermissionRequestHandler((wc,permission,done)=>done(false))
   ses.setPermissionCheckHandler(()=>false)

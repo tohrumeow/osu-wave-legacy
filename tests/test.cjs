@@ -412,3 +412,32 @@ test('capsule hides immediately on missing bounds and reappears without stealing
   assert.equal(showing,true)
   assert.equal(shows,2)
 })
+test('direct sign-in needs an authenticated official session and extracts only the current ID and name',async()=>{
+  const {official,verifiedUser,currentProfile}=require('../src/site-login.cjs')
+  assert.ok(official('https://osu.ppy.sh/'))
+  for(const url of ['https://osu.ppy.sh.example.com/','http://osu.ppy.sh/','https://osu.ppy.sh@other.com/','file:///test'])assert.equal(official(url),false)
+  const html='<script id="json-current-user" type="application/json">{"id":12,"username":"Example","other":"ignored"}</script>'
+  assert.equal(currentProfile('<script id="json-current-user">{}</script>'),null)
+  assert.equal(currentProfile('<script id="json-profile">{"id":42,"username":"Someone"}</script>'),null)
+  const session={fetch:async(url,options)=>{
+    assert.equal(options.redirect,'error')
+    if(url.endsWith('/edit')){
+      assert.equal(options.method,'HEAD')
+      return {status:session.status}
+    }
+    assert.equal(url,'https://osu.ppy.sh/beatmapsets')
+    return new Response(html)
+  }}
+  session.status=401
+  assert.equal(await verifiedUser(session),null)
+  session.status=200
+  assert.deepEqual(await verifiedUser(session),{id:12,username:'Example'})
+})
+test('empty storyboard templates do not enable playback',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-empty-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const map=path.join(dir,'empty.osu')
+  fs.writeFileSync(map,'[Events]\n0,0,"bg.jpg"\n')
+  fs.writeFileSync(path.join(dir,'empty.osb'),'[Events]\n//Storyboard Layer 0 (Background)')
+  assert.equal(await require('../src/story-files.cjs').get({map:require('node:url').pathToFileURL(map).href,source:'stable'},false),false)
+})
