@@ -113,7 +113,7 @@ const {parseTiming,nextHit}=require('../src/nightcore.js')
 
 test('Windows icon frames have a transparent surround, dark disc, white play symbol and pink rim',()=>{
   const bitmap=require('../scripts/mark.cjs')
-  for(const size of [16,24,32,64,256]){
+  for(const size of [16,20,24,32,40,48,64,128,256]){
     const bytes=bitmap(size)
     assert.equal(bytes.length,size*size*4)
     assert.equal(bytes[3],0)
@@ -124,7 +124,12 @@ test('Windows icon frames have a transparent surround, dark disc, white play sym
       if(a===255 && Math.max(r,g,b)<90)disc++
       if(a===255 && Math.min(r,g,b)>240)white++
     }
-    assert.ok(pink>size*size*.05 && disc>size*size*.2 && white>size*size*.03)
+    // Snow has a small white play mark inside a pink record label.
+    const center=size*size*2
+    const label=center+Math.floor(size*.37)*4
+    assert.ok(Math.min(...bytes.subarray(center+size*2,center+size*2+3))>240)
+    assert.ok(bytes[label+2]-bytes[label+1]>60 && bytes[label]>bytes[label+1])
+    assert.ok(pink>size*size*.15 && disc>size*size*.4 && white>size*size*.01)
   }
 })
 

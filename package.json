@@ -6,10 +6,11 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "electron": "45.7.0"
+    "electron": "45.7.0",
+    "rcedit": "4.0.1"
   },
   "name": "beatloop",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "main": "src/main.cjs",
   "scripts": {
     "start": "electron .",

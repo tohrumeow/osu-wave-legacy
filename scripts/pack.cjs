@@ -8,6 +8,11 @@ const copy=(from,to,filter)=>fs.cpSync(from,to,{recursive:true,filter})
 fs.accessSync('node_modules/realm/prebuilds/node/realm.node')
 copy('node_modules/electron/dist',folder,p=>!p.endsWith('default_app.asar'))
 fs.renameSync(join(folder,'electron.exe'),join(folder,'osu-wave.exe'))
+require('node:child_process').execFileSync(
+  require.resolve('rcedit/bin/rcedit-x64.exe'),
+  [join(folder,'osu-wave.exe'),'--set-icon','dist/osu-wave.ico'],
+  {windowsHide:true,stdio:'inherit'}
+)
 fs.mkdirSync(app,{recursive:true})
 copy('dist/wave.png',join(app,'wave.png'))
 copy('dist/bar-metrics.exe',join(app,'bar-metrics.exe'))
