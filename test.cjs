@@ -108,7 +108,7 @@ test('lazer: import from a live synthetic Realm while it stays open',{timeout:20
   assert.equal(result.tracks[0].title,'Fixture')
   assert.ok(result.tracks[0].added>0)
 })
-const {placement}=require('./taskbar.cjs')
+const {placement,contentBox}=require('./taskbar.cjs')
 const {parseTiming,nextHit}=require('./nightcore.js')
 
 test('Windows icon frames have a transparent surround, dark disc, white play symbol and pink rim',()=>{
@@ -139,6 +139,18 @@ test('taskbar uses space left of the notification area and fits smaller gaps',()
   for(const gap of [null,{x:1630,y:1032,width:120,height:48}]){
     const box=placement(display,gap)
     assert.ok(box.y+box.height<=display.workArea.height)
+  }
+})
+test('visible capsule stays centred between the desktop and screen edge at different scales',()=>{
+  for(const height of [30,39,40,47,48,60]){
+    const display={bounds:{x:0,y:0,width:1536,height:864},workArea:{x:0,y:0,width:1536,height:864-height}}
+    const gap={x:915,y:864-height,width:389,height}
+    const target=placement(display,gap)
+    for(const host of [target,{x:target.x-4,y:target.y-5,width:target.width+8,height:target.height+7}]){
+      const rect=contentBox(target,host)
+      assert.equal(host.x+rect.left+rect.width,gap.x+gap.width-8)
+      assert.ok(Math.abs(host.y+rect.top+rect.height/2-(gap.y+height/2))<=.5)
+    }
   }
 })
 test('NC skips inherited points, resets on tempo changes and follows seeks',()=>{

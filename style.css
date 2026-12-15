@@ -294,10 +294,27 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
   html,body{background:transparent;color:#fff;overflow:hidden}
   body:after{display:none}
   #pill,#barMedia,#barMini{display:flex;align-items:center;justify-content:space-between}
-  #pill{height:min(var(--pill-height,32px),100vh);width:100vw;padding:0 7px;border-radius:999px;overflow:hidden;background:#09090b;box-shadow:inset 0 0 0 1px #ffffff18;gap:3px}
+  #pill{
+    position:absolute;isolation:isolate;left:var(--pill-left,0);top:var(--pill-top,0);
+    height:min(var(--pill-height,32px),100vh);width:min(var(--pill-width,162px),100vw);
+    padding:0 7px;gap:3px;border-radius:999px;overflow:hidden;
+    background:radial-gradient(ellipse 104px 64px at 12% 0%,#634052,transparent 90%),
+      linear-gradient(160deg,#39343e,#2a2931 62%,#25232a)
+  }
+  #barGlow{position:absolute;z-index:-1;left:-18px;top:-28px;width:86px;height:86px;object-fit:cover;filter:blur(11px);opacity:.45;pointer-events:none}
+  #barGlow:not([src]){display:none}
+  #pill:before{
+    content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+    background:radial-gradient(circle,#fff6fa38 .6px,transparent .85px) 0 0 / 4px 4px;
+    mask-image:linear-gradient(110deg,#000 5%,transparent 42%)
+  }
+  #pill:after{
+    content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    box-shadow:inset 0 0 0 1px #ffdee529,inset 0 1px #ffe0ee17
+  }
   #pill button{min-width:0;height:100%;padding:0;width:24px;color:#f6f6f9;border-radius:50%}
   #pill button:hover{color:var(--pink);background:none}
-  #pill #barReturn{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#29242b url(design/wave.svg) center/cover}
+  #pill #barReturn{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#29242b url(design/wave.svg) center/cover;box-shadow:0 0 0 1px #fff3f344,0 1px 3px #100b1380}
   #barCover{width:100%;height:100%;object-fit:cover}
   #barCover:not([src]){display:none}
   #pill #barMini{width:19px;height:18px;margin:0 2px;gap:0;flex-shrink:0}
@@ -314,7 +331,8 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
   #barMedia{height:100%}
   #pill svg{width:16px;height:16px}
   #barPlay svg{width:17px;height:17px}
-  #pill #barSound{width:22px}
+  #pill #barSound{width:22px;flex-shrink:0}
+  #pill #barSound[aria-expanded=true]{color:var(--pink)}
   #barSound svg{width:15px;height:15px}
   #barLevel{height:20px;margin:0 4px}
 }

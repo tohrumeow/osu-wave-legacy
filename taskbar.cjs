@@ -8,13 +8,33 @@ const {existsSync}=require('node:fs')
 function placement(display,gap){
   const area=display.workArea
   const bottom=display.bounds.y+display.bounds.height
-  const width=gap && Math.floor(Math.min(162,gap.width-16))
-  if(gap && width>=114 && gap.height>=29 && gap.height<=106 &&
-    Math.abs(bottom-gap.y-gap.height)<=3 && bottom-area.y-area.height>=25){
-    const height=Math.min(32,gap.height-4)
-    return {x:Math.floor(gap.x+gap.width-width-8),y:Math.round(gap.y+(gap.height-height)/2),width,height}
+  const top=area.y+area.height
+  if(gap && Math.abs(bottom-gap.y-gap.height)<=3 && bottom-top>=25){
+    // Clip rounded DPI measurements to the visible strip and leave the
+    // notification area and running app buttons their own click targets.
+    const left=Math.max(area.x,gap.x)+8
+    const right=Math.min(area.x+area.width,gap.x+gap.width)-8
+    const width=Math.min(162,Math.floor(right)-Math.ceil(left))
+    const y=Math.max(top,gap.y)
+    const available=Math.min(bottom,gap.y+gap.height)-y
+    if(width>=114 && available>=29 && available<=106){
+      const height=Math.min(32,Math.floor(available)-4)
+      return {x:Math.floor(right)-width,y:Math.round(y+(available-height)/2),width,height}
+    }
   }
   return {x:area.x+area.width-170,y:area.y+area.height-38,width:162,height:32}
+}
+
+// Windows may enlarge or shift a transparent host near the bottom edge.
+// Align the painted capsule to the requested screen coordinates inside it.
+function contentBox(target,host){
+  const width=Math.min(target.width,host.width)
+  const height=Math.min(target.height,host.height)
+  return {
+    left:Math.max(0,Math.min(target.x-host.x,host.width-width)),
+    top:Math.max(0,Math.min(target.y-host.y,host.height-height)),
+    width,height
+  }
 }
 
 function attach(win,screen){
@@ -29,11 +49,9 @@ function attach(win,screen){
     const gap=right>x && bottom>y ? screen.screenToDipRect(null,{x,y,width:right-x,height:bottom-y}):null
     const rect=placement(screen.getPrimaryDisplay(),gap)
     win.setBounds(rect)
-    // Windows can make the native host taller than the available taskbar gap.
-    // Size the visible pill independently and keep the remaining pixels clear.
-    win.webContents.send('pill-height',rect.height)
     // On Windows a hidden window can lose its topmost flag when shown.
     if(!win.isVisible())win.showInactive()
+    win.webContents.send('pill-layout',contentBox(rect,win.getBounds()))
     if(!win.isAlwaysOnTop()||covered){
       win.setAlwaysOnTop(true,'screen-saver')
       win.moveTop()
@@ -55,4 +73,4 @@ function attach(win,screen){
   }
 }
 
-module.exports={attach,placement}
+module.exports={attach,placement,contentBox}
