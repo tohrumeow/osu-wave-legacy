@@ -67,12 +67,20 @@ nav{justify-content:flex-start;gap:clamp(23px,3vw,60px)}
   strong:after{display:none}
   #profileMenu{margin:0}
 }
-#clipOptions{position:absolute;top:10px;right:0;display:flex;gap:4px;z-index:2}
-#clipOptions button{gap:6px;background:#17161bdd;border:1px solid #ffffff24;font-size:12px;padding:0 9px;height:30px}
-#clipOptions svg{width:15px}
-#clipOptions:has(#clipForget:not([hidden])){right:auto;left:0}
 @media(max-width:600px){
-  #clipOptions,#profileActions,#artModes button.active{display:none}
+  #profileActions,#artModes button.active{display:none}
+  :is(#controls,#miniSpeed,#dismiss,#artModes,.time,#artist,.veil,.ornaments){transition:opacity .2s ease}
+  #caption{transition:transform .23s ease}
+  #title{transition:font-size .2s ease}
+  .mini-idle:not(:has(:focus-visible)) :is(#controls,#miniSpeed,#dismiss,#artModes,.time,#artist,.veil,.ornaments){
+    opacity:0;pointer-events:none
+  }
+  .mini-idle:not(:has(:focus-visible)) #caption{
+    inset:16px 0 auto;transform:translateY(calc(100vh - 45px));height:29px;
+    background:linear-gradient(transparent,#07070bba);padding:4px 16px 0
+  }
+  .mini-idle:not(:has(:focus-visible)) #title{font-size:13px;font-weight:650;letter-spacing:0}
+  .mini-idle:not(:has(:focus-visible)) #artist{position:absolute}
   #artModes{top:41px;right:5px;border:none;padding:0;background:#10101899;backdrop-filter:blur(8px)}
   #artModes button{width:29px;height:28px;padding:0;font-size:0;gap:0;justify-content:center;color:white}
   #artModes button:hover{color:var(--mini-accent)}

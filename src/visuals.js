@@ -57,29 +57,18 @@ const visuals=(()=>{
     tints.clear()
     pixels=0
   }
-  const clipKey=t=>'clip:'+(t?.setId||t?.audio)
-  function localClip(t){
-    const src=localStorage.getItem(clipKey(t))
-    return src?.startsWith('file:///')?src:null
-  }
   async function track(t){
-    const id=t?.map?t.map+'|'+!!t.visuals+'|'+t.added+'|'+localClip(t):''
+    const id=t?.map?t.map+'|'+t.visuals+'|'+t.added:''
     if(key===id)return
     key=id
     const token=++revision
     reset()
     $('artModes').hidden=true
-    $('clipOptions').hidden=true
     $('artLive').disabled=false
     if(!id)return
     const exists=await player.story(t.audio,false).catch(()=>false)
     if(token!==revision)return
-    const clip=localClip(t)
-    $('artModes').hidden=!exists&&!clip
-    $('clipOptions').hidden=!!exists&&!clip
-    $('clipForget').hidden=!clip
-    $('clipPick').hidden=!!clip
-    $('showcase').hidden=!!clip||exists||t.setId!==2665984
+    $('artModes').hidden=!exists
   }
   function fit(img,width,height){
     const scale=Math.max(scene.width/width,480/height)
@@ -119,8 +108,6 @@ const visuals=(()=>{
   function unavailable(){
     reset()
     $('artModes').hidden=true
-    $('clipOptions').hidden=false
-    $('clipPick').hidden=!!localClip(current)
     toast(tr('Сториборд недоступен или формат видео не поддерживается'))
   }
   async function show(){
@@ -128,9 +115,7 @@ const visuals=(()=>{
     const token=revision
     $('artLive').disabled=true
     try{
-      const src=localClip(current)
-      const data=src?{text:'[Events]\nVideo,0,"clip.mp4"',urls:{'clip.mp4':src},wide:true,warning:false}
-        :await player.story(current.audio,true)
+      const data=await player.story(current.audio,true)
       if(token!==revision)return
       if(!data)return unavailable()
       const parsed=storyboard.parse(data.text)
@@ -157,19 +142,6 @@ const visuals=(()=>{
     finally{if(token===revision)$('artLive').disabled=false}
   }
   function init(){
-    $('showcase').onclick=()=>player.clip('showcase')
-    $('clipPick').onclick=async()=>{
-      const token=revision
-      const src=await player.clip('choose')
-      if(!src||token!==revision)return
-      localStorage.setItem(clipKey(current),src)
-      await track(current)
-      if(token+1===revision)show()
-    }
-    $('clipForget').onclick=()=>{
-      localStorage.removeItem(clipKey(current))
-      track(current)
-    }
     $('artStatic').title=tr('Обложка')
     $('artLive').title=tr('Сториборд')
     $('artStatic').onclick=()=>display(false)

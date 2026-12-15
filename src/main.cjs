@@ -116,6 +116,22 @@ function logo(){
   const file=join(__dirname,'..','wave.png')
   return nativeImage.createFromPath(fs.existsSync(file)?file:join(__dirname,'..','dist','wave.png'))
 }
+// The draggable area of the mini window does not receive DOM mouse events.
+let hoverTimer
+function watchMini(){
+  clearInterval(hoverTimer)
+  send('miniIdle',false)
+  if(view!=='mini'||!win.isVisible()||win.isMinimized())return
+  let outside=Date.now(),idle=false
+  hoverTimer=setInterval(()=>{
+    if(win.isDestroyed())return clearInterval(hoverTimer)
+    const p=screen.getCursorScreenPoint(),b=win.getBounds()
+    const over=p.x>=b.x&&p.x<b.x+b.width&&p.y>=b.y&&p.y<b.y+b.height
+    if(over)outside=Date.now()
+    const next=!over&&Date.now()-outside>=1600
+    if(idle!==next){idle=next;send('miniIdle',idle)}
+  },75)
+}
 function mode(next){
   if(next==='bar'){
     showBar()
@@ -138,6 +154,7 @@ function mode(next){
     win.setMinimumSize(820,550)
   }
   win.show()
+  watchMini()
   if(next==='mini')win.setAlwaysOnTop(true,'floating')
 }
 function send(action,value){
@@ -238,7 +255,7 @@ ipcMain.handle('library',async(_,action)=>{
       for(const track of result.tracks)if(track.audio.startsWith(base))track.source='osu!wave'
     }
     libraryIndex=new Map(result.tracks.map(t=>[t.audio,t]))
-    const tracks=result.tracks.map(({assets,...t})=>assets?{...t,visuals:true}:t)
+    const tracks=result.tracks.map(({assets,...t})=>assets?{...t,visuals:assets.find(([name])=>name.endsWith('.osb'))?.[1]||assets.length}:t)
     return {...result,tracks,roots,hasDownloads}
   }
   if(action==='cache'){
@@ -255,15 +272,6 @@ ipcMain.handle('library',async(_,action)=>{
   const result=await library.refresh(paths,action==='auto'||action==='install',action==='install'?downloads:undefined)
   if(result && !result.errors.length)await library.save(paths,cache).catch(()=>{})
   return visibleLibrary(result)
-})
-ipcMain.handle('clip',async(event,action)=>{
-  if(!trusted(event))return
-  if(action==='showcase')return shell.openExternal('https://youtu.be/ePQsG88r0dg')
-  if(action!=='choose')return
-  const result=await dialog.showOpenDialog(win,{properties:['openFile'],
-    filters:[{name:'Video',extensions:['mp4','m4v','webm','mov','mkv','avi']}]})
-  const file=result.filePaths[0]
-  if(!result.canceled&&/\.(mp4|m4v|webm|mov|mkv|avi)$/i.test(file))return pathToFileURL(file).href
 })
 ipcMain.handle('wallpaper',async()=>{
   const result=await dialog.showOpenDialog(win,{title:tr('Фон мини-плеера'),properties:['openFile'],
@@ -312,6 +320,8 @@ else app.whenReady().then(()=>{
   catch{roots=[join(app.getPath('appData'),'osu'),join(process.env.LOCALAPPDATA,'osu!','Songs')].filter(p=>fs.existsSync(p))}
   win=new BrowserWindow({width:1160,height:760,minWidth:820,minHeight:550,frame:false,icon,
     backgroundColor:'#141416',webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,backgroundThrottling:false}})
+  for(const name of ['show','restore','hide','minimize'])win.on(name,watchMini)
+  win.on('closed',()=>clearInterval(hoverTimer))
   win.on('minimize',guardTransition)
   win.on('restore',guardTransition)
   win.on('hide',guardTransition)

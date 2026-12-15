@@ -195,7 +195,7 @@ async function load(action){
     if(automatic && !incoming.length && tracks.length===all.filter(t=>t.source!=='превью').length &&
       tracks.every(t=>{
         const prev=old.get(t.audio)
-        return prev.title===t.title && prev.cover===t.cover && prev.artist===t.artist && prev.added===t.added && prev.mapper===t.mapper && prev.map===t.map && prev.setId===t.setId && prev.mapId===t.mapId
+        return prev.title===t.title && prev.cover===t.cover && prev.artist===t.artist && prev.added===t.added && prev.mapper===t.mapper && prev.map===t.map && prev.visuals===t.visuals && prev.setId===t.setId && prev.mapId===t.mapId
       }))return
     const fullQueue=queue===all||(!queue.length&&!current)
     const installed=new Set(tracks.map(t=>t.setId).filter(Boolean))
@@ -383,7 +383,8 @@ $('mute').onclick=()=>{
 }
 audio.addEventListener('volumechange',publish)
 player.listen((id,value)=>{
-  if(id==='sync')load('auto')
+  if(id==='miniIdle')document.body.classList.toggle('mini-idle',value)
+  else if(id==='sync')load('auto')
   else if(id==='barState'){
     $('bar').setAttribute('aria-pressed',String(value))
     $('bar').title=tr(value?'Скрыть с панели задач':'Показать на панели задач')

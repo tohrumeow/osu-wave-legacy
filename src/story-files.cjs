@@ -20,7 +20,7 @@ async function small(file){
   if((await io.stat(file)).size>18*MB)return ''
   return io.readFile(file,'utf8')
 }
-async function sources(t,dir,load){
+async function sources(t,dir){
   const files=new Map()
   if(t.source==='lazer'){
     const root=path.dirname(path.dirname(dir))
@@ -33,7 +33,7 @@ async function sources(t,dir,load){
       for(const entry of await io.readdir(base,{withFileTypes:true})){
         if(--remaining<0)return
         const local=path.join(base,entry.name)
-        if(load&&depth<8&&entry.isDirectory())await walk(local,depth+1)
+        if(depth<8&&entry.isDirectory())await walk(local,depth+1)
         if(!entry.isFile()||!(script.test(entry.name)||media.test(entry.name)))continue
         files.set(normalize(path.relative(dir,local)),local)
       }
@@ -45,12 +45,13 @@ async function sources(t,dir,load){
 async function archived(archive,load,files){
   const zip=require('yauzl'),{readEntry}=require('./packs.cjs')
   const z=await zip.openPromise(archive,{autoClose:false})
-  let found=false,bytes=0
+  let board='',bytes=0
   try{
-    if(z.entryCount>4096)return false
+    if(z.entryCount>4096)throw Error('size')
     const entries=[]
     for await(const e of z.eachEntry()){
-      if(script.test(e.fileName))found=true
+      if(!load&&script.test(e.fileName)&&!board)board=(await readEntry(z,e,18*MB)).toString('utf8')
+      if(!load&&media.test(e.fileName)&&e.uncompressedSize>0)files.set(normalize(e.fileName),null)
       if(script.test(e.fileName)||media.test(e.fileName))entries.push(e)
     }
     if(load){
@@ -65,7 +66,7 @@ async function archived(archive,load,files){
       }
     }
   }finally{z.close()}
-  return found
+  return board
 }
 const archives=new Map()
 async function get(t,load){
@@ -74,16 +75,25 @@ async function get(t,load){
   const base=await small(map)
   const inline=events(base)
   const embedded=/^(?:Sprite|Animation|Video|1|4|6),/im.test(inline)
-  if(!load&&embedded)return true
-  const files=await sources(t,dir,load)
+  const files=await sources(t,dir)
+  let board=''
   const archive=path.join(dir,Number(t.setId)+'.osz')
   if(t.source==='osu!wave'&&fs.existsSync(archive)){
     if(archives.has(archive))return load?archives.get(archive):true
-    if(await archived(archive,load,files)&&!load)return true
+    board=await archived(archive,load,files)
   }
   const osb=[...files.keys()].find(name=>script.test(name))
-  const text=osb?await small(files.get(osb)):''
-  if(!load)return /^(?:Sprite|Animation|Video|1|4|6),/im.test(text)
+  const text=board||(osb?await small(files.get(osb)):'')
+  if(!load){
+    if(!embedded&&!text)return false
+    const sb=require('./storyboard.js')
+    const {sprites,video}=sb.parse(text+'\n[Events]\n'+inline)
+    const present=name=>{
+      const file=files.get(name)
+      return media.test(name)&&(file===null||!!file&&fs.existsSync(file))
+    }
+    return !!(video&&present(video.name))||sprites.some(s=>s.end>s.start&&present(sb.frame(s,s.start)))
+  }
   if(!text&&!embedded)return null
   const urls={}
   for(const [name,file] of files)if(media.test(name))urls[name]=pathToFileURL(file).href

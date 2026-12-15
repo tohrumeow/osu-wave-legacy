@@ -47,7 +47,7 @@
 
 Когда карта содержит материалы для визуализации, над обложкой появляется переключатель **Cover / Storyboard**. Нажмите на сцену для просмотра в большом окне, Esc возвращает карточку. Перемотка, пауза, HT, DT и NC привязаны к позиции аудио. В мини-плеере нажмите киноплёнку для показа сцены на фоне и значок картинки для возврата к обложке. Текущий режим сохраняется при переключении размера окна.
 
-Для локальной карты без сцены кнопка с киноплёнкой над обложкой позволяет выбрать своё видео. Путь сохраняется на устройстве. Кнопка разорванной цепочки отвязывает файл. Для A Capriccio in Blue (OWC 2026 Grand Finals TB) кнопка «Показ OWC» открывает [официальный ролик](https://youtu.be/ePQsG88r0dg) в браузере на YouTube. Видео не скачивается.
+В мини-плеере через 1,6 секунды после ухода указателя остаётся только название у нижнего края. Наведите мышь на окно, чтобы вернуть управление. Плеер показывает переключатель при наличии событий и соответствующих файлов в локальной карте, независимо от турнира или автора.
 
 Плеер читает локальные события из .osu и .osb, спрайты, покадровую анимацию, циклы, движение, масштаб, поворот, прозрачность, цвет и видео в форматах, доступных Chromium. Поддержка частичная. Игровые триггеры, слой проигрыша и звуки сториборда не проигрываются. Для карт без видео в загрузке, старых кодеков или отсутствующих ресурсов некоторые сцены могут быть неполными. Короткие онлайн-превью не содержат материалов карты. Для отмеченных автором карт показывается предупреждение о вспышках.
 
@@ -125,7 +125,7 @@ Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/bea
 
 Open **Profile → Find a player** to search public lists without signing in. **My profile** always shows your own listening stats. To confirm your account, use **Sign in with osu!**. Sign in directly on osu.ppy.sh in an isolated window. The player verifies your session, obtains your ID and name from the home page and clears temporary site data. A personal OAuth client is optional via Privacy and connections if the site blocks embedded sign-in. No shared secret, external app server or analytics. **Privacy and connections** lists network destinations. Sign out to delete the snapshot. Version 0.8 public links require verification after upgrading.
 
-Use **Cover / Storyboard** above the artwork to play supported local visual events and videos. In mini mode, use the film and image icons to switch backgrounds. Attach a local video to tracks without a scene. The OWC showcase link opens YouTube in your browser. Some game-specific effects and video codecs are unsupported. The capsule only appears on a visible taskbar with sufficient space.
+Use **Cover / Storyboard** above the artwork to play supported local visual events and videos. In mini mode, use the film and image icons to switch backgrounds. Controls fade after 1.6 seconds outside the mini player. Hover to bring them back. Only map-provided visuals are supported. Some game-specific effects and video codecs are unsupported. The capsule only appears on a visible taskbar with sufficient space.
 
 Create a playlist in **Playlists**, use **+** to find songs, or use the list icon on any track. **Profile** also shows listening time, weekly activity and your top tracks. A play counts after 30 seconds or half of a short song. Previews do not count.
 
