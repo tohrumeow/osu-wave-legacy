@@ -1,3 +1,9 @@
+# [Скачать последнюю версию osu!wave для Windows x64](https://github.com/tohrumeow/osu-wave/releases/latest/download/osu-wave.exe)
+
+Здесь хранится старая версия. Перейдите в [актуальный проект](https://github.com/tohrumeow/osu-wave) или откройте [последний релиз](https://github.com/tohrumeow/osu-wave/releases/latest) и выберите **osu-wave.exe** в разделе **Assets**.
+
+---
+
 ![osu!wave · Music from your osu! beatmaps · Created by tohrumeow](docs/banner.svg)
 
 **[Скачать для Windows x64](https://github.com/tohrumeow/osu-wave/releases/latest/download/osu-wave.exe)**　·　[Все версии](https://github.com/tohrumeow/osu-wave/releases)　·　[English](README.md) · **Русский**　·　[Автор — tohrumeow](https://osu.ppy.sh/users/12764986)
