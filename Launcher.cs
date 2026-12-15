@@ -10,12 +10,12 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("osu!wave")]
 [assembly: AssemblyProduct("osu!wave — music player for osu!")]
-[assembly: AssemblyCompany("Beatloop")]
+[assembly: AssemblyCompany("tohrumeow")]
 
 static class Launcher {
     static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Beatloop","releases");
     static readonly string Release=Path.Combine(Root,Build.Id);
-    static readonly string Exe=Path.Combine(Release,"Beatloop.exe");
+    static readonly string Exe=Path.Combine(Release,"osu-wave.exe");
 
     static bool Ready(){
         return File.Exists(Exe) && File.Exists(Path.Combine(Release,"resources","app","main.cjs"))

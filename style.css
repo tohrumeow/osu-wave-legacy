@@ -215,21 +215,27 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
 #removeTheme{font-size:13px}
 #apply{margin-left:auto}
 #preview{width:420px;height:150px;position:relative;overflow:hidden;border-radius:11px;background:#3c3246}
-#preview .veil{background:linear-gradient(#06040d35,#06040d60),color-mix(in srgb,var(--tint) calc(100% * var(--shade)),transparent)}
-.ornaments{color:var(--mini-accent);pointer-events:none;filter:drop-shadow(0 1px 3px #130e2180)}
-.ornaments svg{position:absolute;width:25px;height:25px;stroke:none}
-.ornaments svg:nth-child(1){left:14px;top:17px;transform:rotate(-17deg)}
-.ornaments svg:nth-child(2){left:40px;top:7px;transform:scale(.49) rotate(25deg)}
-.ornaments svg:nth-child(3){left:32px;top:55px;transform:scale(.57) rotate(17deg)}
-.ornaments svg:nth-child(4){right:35px;top:29px;transform:scale(.55) rotate(-23deg)}
-.ornaments svg:nth-child(5){right:13px;top:58px;transform:scale(1.1) rotate(16deg)}
-.sample-text{position:absolute;inset:16px 55px auto;text-align:center;text-shadow:0 1px 5px #000}
+.veil{
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 195px 57px at 50% 30%,#06050a55,transparent),
+    linear-gradient(90deg,color-mix(in srgb,var(--tint) 62%,transparent),transparent 14% 86%,color-mix(in srgb,var(--tint) 62%,transparent)),
+    rgb(7 6 11 / var(--shade))
+}
+.ornaments{color:var(--mini-accent);pointer-events:none;filter:drop-shadow(0 1px 2px #10091899)}
+.ornaments svg{position:absolute;width:46px;height:46px;stroke:none}
+.ornaments svg:first-child{left:3px;top:3px}
+.ornaments svg:last-child{right:3px;top:46px;transform:scaleX(-1)}
+.sample-text{position:absolute;inset:16px 51px auto;text-align:center;text-shadow:0 1px 3px #07050b,0 1px 12px #08080b}
 .sample-text>*{display:block}
-.sample-text b{font-size:22px;font-weight:750}
-.sample-text small{font-size:14px;font-weight:800;margin-top:4px}
-.sample-controls{position:absolute;inset:auto 0 0;height:57px;justify-content:center;gap:15px;padding:0 12px 4px;background:#08070b99}
+.sample-text b{font-size:22px;font-weight:710}
+.sample-text small{font-size:14px;font-weight:700;margin-top:4px}
+.sample-controls{position:absolute;inset:auto 0 0;height:57px;justify-content:center;gap:15px;padding:0 12px 4px;background:linear-gradient(to bottom,#09090d8f,#08080bd6),color-mix(in srgb,var(--tint) 22%,transparent);box-shadow:inset 0 1px #ffffff18}
 .sample-controls span{width:36px;height:36px;display:grid;place-items:center}
-.sample-controls span:first-child{color:var(--mini-accent);margin-right:auto}
+.sample-controls span:first-child{margin-right:auto}
+.sample-controls .active,.sample-speed.active{color:var(--mini-accent)}
+.sample-controls span:nth-child(5){position:absolute;right:69px;bottom:12px}
+.sample-controls span:nth-child(5) svg{width:18px}
 .sample-controls span:last-child{margin-left:auto}
 .sample-controls span:nth-child(3){border:3px solid white;border-radius:50%;width:40px;height:40px}
 .sample-controls span svg{width:22px;height:22px}
@@ -248,12 +254,11 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
   #controls #play:hover{background:#ffffff33}
   body:after{opacity:calc(var(--grain) * .5)}
   #art img{height:100%;object-position:center}
-  #art .veil{background:linear-gradient(#06040d35,#06040d60),color-mix(in srgb,var(--tint) calc(100% * var(--shade)),transparent)}
   #art .ornaments{display:block}
-  #caption{position:absolute;inset:16px 55px auto;text-align:center;text-shadow:0 1px 5px #000;-webkit-app-region:drag}
-  #title{font-size:22px;font-weight:850;line-height:normal;letter-spacing:0}
-  #artist{color:white;font-size:14px;font-weight:800;margin-top:4px}
-  #controls{position:absolute;inset:auto 0 0;background:#08070b99;height:57px;padding:0 12px 4px;gap:15px}
+  #caption{position:absolute;inset:16px 51px auto;text-align:center;text-shadow:0 1px 3px #07050b,0 1px 12px #08080b;-webkit-app-region:drag}
+  #title{font-size:22px;font-weight:710;line-height:normal;letter-spacing:0}
+  #artist{color:white;font-size:14px;font-weight:700;margin-top:4px}
+  #controls{position:absolute;inset:auto 0 0;background:linear-gradient(to bottom,#09090d8f,#08080bd6),color-mix(in srgb,var(--tint) 22%,transparent);box-shadow:inset 0 1px #ffffff18;height:57px;padding:0 12px 4px;gap:15px}
   #controls button{width:36px;height:36px;color:white}
   #controls .active,#miniSpeed.active{color:var(--mini-accent)}
   #controls #play{width:40px;height:40px;border:3px solid white;background:transparent;box-shadow:none;color:white}
@@ -261,7 +266,8 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
   #expand,#dismiss,#miniSpeed{display:flex}
   #controls #barFromMini{display:flex;position:absolute;right:69px;bottom:12px}
   #controls #barFromMini svg{width:18px}
-  #dismiss{position:absolute;right:1px;top:0;color:white;opacity:.72}
+  #dismiss{position:absolute;right:1px;top:0;color:white;opacity:.78;filter:drop-shadow(0 1px 2px #070709c0)}
+  #dismiss:hover{opacity:1;background:#08080b50}
   .time{position:absolute;bottom:0;left:0;right:0;margin:0;z-index:4}
   #seek{--slider:var(--mini-accent);height:9px;padding-top:5px}
   #seek::-webkit-slider-runnable-track{border-radius:0;height:4px}
@@ -286,13 +292,14 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
 #pill{display:none}
 @media(max-height:85px) and (max-width:600px){
   body{background:#08080a;color:#fff;overflow:hidden}
-  body:after,main,#toast{display:none}
+  body:after{display:none}
   #pill,#barMedia,#barMini{display:flex;align-items:center;justify-content:space-between}
   #pill{height:100vh;width:100vw;padding:0 6px;border-radius:100px;border:1px solid #ffffff20;gap:3px}
   #pill button{min-width:0;height:100%;padding:0;width:24px;color:#f6f6f9;border-radius:50%}
   #pill button:hover{color:var(--pink);background:none}
   #pill #barReturn{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#29242b url(design/wave.svg) center/cover}
   #barCover{width:100%;height:100%;object-fit:cover}
+  #barCover:not([src]){display:none}
   #pill #barMini{width:19px;height:18px;margin:0 2px;gap:0;flex-shrink:0}
   #barMini i{display:block;width:2.5px;height:14px;transform:scaleY(.28);border-radius:1px;background:#a49da7}
   .playing #barMini i{background:var(--pink);animation:pulse .43s ease-in-out infinite alternate}

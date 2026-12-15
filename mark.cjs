@@ -1,29 +1,26 @@
-// Rasterize the wave mark at native tray and Windows icon resolutions.
+// Use the very same SVG for the header, notification area and Windows EXE.
+const fs=require('node:fs')
+const {Resvg}=require('@resvg/resvg-js')
+const source=fs.readFileSync('design/wave.svg')
+function render(width){
+  return new Resvg(source,{fitTo:{mode:'width',value:width},font:{loadSystemFonts:false}}).render()
+}
 function bitmap(size){
-  const pixels=Buffer.alloc(size*size*4)
-  const bars=[[29,58,70],[46,45,83],[63,32,96],[80,49,79],[98,39,66]]
-  for(let row=0;row<size;row++)for(let col=0;col<size;col++){
-    const p=(row*size+col)*4
-    let white=0,rose=0
-    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
-      const x=(col+(i+.5)/4)/size*128,y=(row+(j+.5)/4)/size*128
-      const r=Math.hypot(x-64,y-64)
-      if(r>63)continue
-      if(r>54 || Math.hypot(x-98,y-82)<5.6 ||
-         bars.some(([cx,a,b])=>Math.hypot(x-cx,Math.max(a-y,0,y-b))<5))white++
-      else rose++
-    }
-    const t=row/size
-    for(const [k,c] of [175-33*t,116-49*t,255-18*t].entries())
-      pixels[p+k]=Math.round((255*white+c*rose)/16)
-    pixels[p+3]=Math.round(255*(white+rose)/16)
+  const pixels=render(size).pixels
+  // Windows DIB icons store BGRA instead of RGBA.
+  for(let i=0;i<pixels.length;i+=4){
+    const red=pixels[i]
+    pixels[i]=pixels[i+2]
+    pixels[i+2]=red
   }
   return pixels
 }
 
 module.exports=bitmap
 if(require.main===module){
-  const sizes=[16,32,48,64,128,256]
+  fs.mkdirSync('dist',{recursive:true})
+  fs.writeFileSync('dist/wave.png',render(64).asPng())
+  const sizes=[16,20,24,32,40,48,64,128,256]
   const header=Buffer.alloc(6+16*sizes.length)
   header.writeUInt16LE(1,2)
   header.writeUInt16LE(sizes.length,4)
@@ -48,5 +45,5 @@ if(require.main===module){
     offset+=frame.length
     return frame
   })
-  require('node:fs').writeFileSync('dist/beatloop.ico',Buffer.concat([header,...frames]))
+  fs.writeFileSync('dist/osu-wave.ico',Buffer.concat([header,...frames]))
 }

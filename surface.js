@@ -4,7 +4,7 @@ const surface=(()=>{
   const audio=document.querySelector('audio')
   const wave=el('wave')
   const style=root.style
-  const defaults={customCursor:true,spin:!matchMedia('(prefers-reduced-motion: reduce)').matches,grain:38,dots:55}
+  const defaults={taskbar:true,customCursor:true,spin:!matchMedia('(prefers-reduced-motion: reduce)').matches,grain:38,dots:55}
   const prefs={...defaults,...JSON.parse(localStorage.appearance||'{}')}
 
   // A single, tiled noise layer keeps the grain still and cheap during playback.
@@ -33,6 +33,7 @@ const surface=(()=>{
       }else control.checked=prefs[key]
     }
     localStorage.appearance=JSON.stringify(prefs)
+    player.appearance(prefs.taskbar,prefs.customCursor)
   }
   for(const key of Object.keys(defaults)){
     const input=el(key)

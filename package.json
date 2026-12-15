@@ -4,17 +4,18 @@
     "realm": "20.2.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "electron": "45.7.0"
   },
   "name": "beatloop",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
     "test": "node --test test.cjs",
-    "pack": "node pack.cjs",
-    "portable": "node pack.cjs && node mark.cjs && node portable.cjs",
-    "prestart": "node build-bar.cjs"
+    "pack": "node mark.cjs && node pack.cjs",
+    "portable": "npm run pack && node portable.cjs",
+    "prestart": "node mark.cjs && node build-bar.cjs"
   },
   "license": "MIT",
   "description": "Local music player for osu!stable and osu!lazer",

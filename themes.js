@@ -12,14 +12,14 @@ const themes=(()=>{
     heart:['Сердца','<path fill="currentColor" d="M16 29C-12 10 8 -4 16 9C24 -4 44 10 16 29Z"/>']
   }
   const presets=[
-    ['classic','Классика','none','#ffda44','#171223',43],
-    ['winter','Зима','snow','#aceaff','#143f69',58],
-    ['spring','Весна','bloom','#ffb9da','#752551',53],
-    ['summer','Лето','sun','#ffdf61','#006e79',51],
-    ['autumn','Осень','leaf','#ffae52','#74311d',61],
-    ['halloween','Хэллоуин','pumpkin','#ff912e','#35144e',69],
-    ['night','Звездопад','star','#c6aeff','#221b65',73],
-    ['love','Валентинка','heart','#ff789e','#871336',53]
+    ['classic','Классика','none','#ffda44','#171223',30],
+    ['winter','Зима','snow','#aceaff','#143f69',30],
+    ['spring','Весна','bloom','#ffb9da','#752551',30],
+    ['summer','Лето','sun','#ffdf61','#006e79',30],
+    ['autumn','Осень','leaf','#ffae52','#74311d',30],
+    ['halloween','Хэллоуин','pumpkin','#ff912e','#35144e',30],
+    ['night','Звездопад','star','#c6aeff','#221b65',30],
+    ['love','Валентинка','heart','#ff789e','#871336',30]
   ].map(([id,name,motif,accent,tint,shade])=>({id,name,motif,accent,tint,shade}))
 
   const custom=JSON.parse(localStorage.designs||'[]')
@@ -28,11 +28,26 @@ const themes=(()=>{
   function symbol(key){
     return '<svg viewBox="0 0 32 32" aria-hidden="true">'+motifs[key][1]+'</svg>'
   }
+  // Pair each emblem with a small detail that follows the edge of the artwork.
+  const accents={
+    snow:'<path d="M3 32l2.2 4.7L10 39l-4.8 2.2L3 46l-2.2-4.8L-4 39l4.8-2.3zM28 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+    bloom:'<path d="M0 43Q14 38 7 28Q0 30 0 43M27 6Q30 15 37 10Q33 4 27 6"/>',
+    sun:'<path d="M0 32q6-5 12 0t12 0M0 37q6-5 12 0t12 0" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    leaf:'<path d="M2 42Q17 36 11 28Q1 28 2 42M27 10Q31 3 40 6Q35 13 27 10"/>',
+    pumpkin:'<path d="M23 10q5-6 10-1l1-2 2 2q2-6 10-5-6 2-4 7-5-1-5 4-6-4-9 0 1-6-5-5"/>',
+    star:'<path d="M2 41l3-6 3.5-1.5L5 32l-3-6-1 6-4 1.5L1 35zM22 4l3 5 5 2-5 1-3 6-1-6-5-1 5-2z"/>',
+    heart:'<path d="M4 40Q-6 31 1 30L4 32Q12 26 10 34ZM31 13Q23 7 29 6L31 8Q36 4 36 9Z"/>'
+  }
+  function edge(key){
+    return '<svg viewBox="0 0 46 46" aria-hidden="true">'+
+      '<g transform="translate(-2 2) scale(.74) rotate(-17 16 16)">'+motifs[key][1]+'</g>'+
+      '<g fill="currentColor" opacity=".8">'+accents[key]+'</g></svg>'
+  }
   function decorate(el,t){
     el.style.setProperty('--mini-accent',t.accent)
     el.style.setProperty('--tint',t.tint)
     el.style.setProperty('--shade',t.shade/100)
-    el.querySelector('.ornaments').innerHTML=t.motif==='none'?'':symbol(t.motif).repeat(5)
+    el.querySelector('.ornaments').innerHTML=t.motif==='none'?'':edge(t.motif).repeat(2)
   }
   function picture(img,src){
     const fallback=track?.cover
@@ -62,6 +77,9 @@ const themes=(()=>{
     sample.querySelector('b').textContent=track?.title||'osu!wave'
     sample.querySelector('small').textContent=track?.artist||'Мини-плеер'
     sample.querySelector('.sample-speed').textContent=get('miniSpeed').textContent
+    sample.querySelector('.sample-controls span:nth-child(3)').innerHTML=get('play').innerHTML
+    sample.querySelector('.sample-controls span:first-child').classList.toggle('active',get('shuffle').classList.contains('active'))
+    sample.querySelector('.sample-speed').classList.toggle('active',get('miniSpeed').classList.contains('active'))
     get('resetBg').disabled=!draft.photo
     get('shade').style.setProperty('--progress',draft.shade+'%')
   }
