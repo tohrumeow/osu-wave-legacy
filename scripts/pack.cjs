@@ -10,11 +10,17 @@ copy('node_modules/electron/dist',folder,p=>!p.endsWith('default_app.asar'))
 fs.renameSync(join(folder,'electron.exe'),join(folder,'osu-wave.exe'))
 fs.mkdirSync(app,{recursive:true})
 copy('dist/wave.png',join(app,'wave.png'))
-copy('design/wave.svg',join(app,'design/wave.svg'))
 copy('dist/bar-metrics.exe',join(app,'bar-metrics.exe'))
-for(const file of ['package.json','index.html','pill.html','pill.js','pill-preload.cjs','main.cjs','scan.cjs','library.cjs','watch.cjs','themes.js','icons.js','preload.cjs','taskbar.cjs','nightcore.js','style.css','surface.js','cursor.svg','target.svg','scrub.svg','ui.js','LICENSE','README.md'])
+for(const file of ['package.json','LICENSE','README.md'])
   copy(file,join(app,file))
-for(const [dir,info] of Object.entries(require('./package-lock.json').packages)){
+const files=[
+  'main.cjs','preload.cjs','scan.cjs','library.cjs','watch.cjs','taskbar.cjs',
+  'index.html','ui.js','style.css','themes.js','surface.js','nightcore.js','icons.js',
+  'pill.html','pill.js','pill-preload.cjs',
+  'assets/wave.svg','assets/cursor.svg','assets/target.svg','assets/scrub.svg'
+]
+for(const file of files)copy(join('src',file),join(app,'src',file))
+for(const [dir,info] of Object.entries(require('../package-lock.json').packages)){
   if(!dir||info.dev||!fs.existsSync(dir))continue
   copy(dir,join(app,dir),p=>!/[\\/]prebuilds[\\/](apple|android)$/.test(p))
 }

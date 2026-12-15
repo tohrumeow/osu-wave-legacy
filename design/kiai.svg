@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><linearGradient id="fire" x2=".6" y2="1"><stop stop-color="#ff9a4a"/><stop offset="1" stop-color="#ff4335"/></linearGradient></defs>
-<rect x="3" y="3" width="122" height="122" rx="33" fill="url(#fire)"/>
-<path d="M76 11 80 46 112 31 90 60 120 74 84 78 91 108 66 88 47 118 46 84 15 97 36 70 8 55 42 52 38 21 59 42Z" fill="#301727"/>
-<circle cx="64" cy="65" r="20" fill="#fff7df"/><circle cx="64" cy="65" r="8" fill="#301727"/>
-</svg>

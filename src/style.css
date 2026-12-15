@@ -1,14 +1,14 @@
-@font-face{font-family:Manrope;src:url(node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2);font-weight:200 800}
-@font-face{font-family:Manrope;src:url(node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:200 800}
 *{box-sizing:border-box}
 :root{
   color-scheme:dark;--pink:#ff80ab;--muted:#aaa8af;--panel:#1b1b1e;--base:#101012;
   --line:#ffffff16;--slider:var(--pink);--arrow:default;--aim:pointer;--scrub:pointer
 }
 :root.custom{
-  --arrow:url(cursor.svg) 2 2,default;
-  --aim:url(target.svg) 13 13,pointer;
-  --scrub:url(scrub.svg) 13 13,ew-resize
+  --arrow:url(assets/cursor.svg) 2 2,default;
+  --aim:url(assets/target.svg) 13 13,pointer;
+  --scrub:url(assets/scrub.svg) 13 13,ew-resize
 }
 body{margin:0;background:var(--base);color:#f7f6f7;font:520 14px Manrope,"Segoe UI",sans-serif;user-select:none;overflow:hidden;cursor:var(--arrow)}
 body:after,dialog:before{
@@ -314,7 +314,7 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
   }
   #pill button{min-width:0;height:100%;padding:0;width:24px;color:#f6f6f9;border-radius:50%}
   #pill button:hover{color:var(--pink);background:none}
-  #pill #barReturn{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#29242b url(design/wave.svg) center/cover;box-shadow:0 0 0 1px #fff3f344,0 1px 3px #100b1380}
+  #pill #barReturn{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#29242b url(assets/wave.svg) center/cover;box-shadow:0 0 0 1px #fff3f344,0 1px 3px #100b1380}
   #barCover{width:100%;height:100%;object-fit:cover}
   #barCover:not([src]){display:none}
   #pill #barMini{width:19px;height:18px;margin:0 2px;gap:0;flex-shrink:0}

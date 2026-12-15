@@ -6,6 +6,9 @@ inspect.cjs
 *.png
 *.log
 *.tmp
-/Beatloop.exe
+*.exe
+*.osz
+.env
 .playwright-mcp/
 /Плеер/
+/Архив/

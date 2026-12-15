@@ -1,7 +1,7 @@
 // Use the very same SVG for the header, notification area and Windows EXE.
 const fs=require('node:fs')
 const {Resvg}=require('@resvg/resvg-js')
-const source=fs.readFileSync('design/wave.svg')
+const source=fs.readFileSync('src/assets/wave.svg')
 function render(width){
   return new Resvg(source,{fitTo:{mode:'width',value:width},font:{loadSystemFonts:false}}).render()
 }

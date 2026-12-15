@@ -38,8 +38,8 @@ function contentBox(target,host){
 }
 
 function attach(win,screen){
-  const exe=join(__dirname,'bar-metrics.exe')
-  const child=spawn(existsSync(exe)?exe:join(__dirname,'dist','bar-metrics.exe'),[],{windowsHide:true})
+  const exe=join(__dirname,'..','bar-metrics.exe')
+  const child=spawn(existsSync(exe)?exe:join(__dirname,'..','dist','bar-metrics.exe'),[],{windowsHide:true})
   let last='missing',closed=false
   function position(line){
     if(closed||win.isDestroyed())return

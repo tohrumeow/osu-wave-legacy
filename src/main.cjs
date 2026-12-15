@@ -12,8 +12,8 @@ const library=createLibrary(()=>send('sync'))
 const config=join(app.getPath('userData'),'folders.json')
 const cache=join(app.getPath('userData'),'library-v1.json')
 function logo(){
-  const file=join(__dirname,'wave.png')
-  return nativeImage.createFromPath(fs.existsSync(file)?file:join(__dirname,'dist/wave.png'))
+  const file=join(__dirname,'..','wave.png')
+  return nativeImage.createFromPath(fs.existsSync(file)?file:join(__dirname,'..','dist','wave.png'))
 }
 function mode(next){
   if(next==='bar'){

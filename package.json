@@ -9,13 +9,13 @@
   },
   "name": "beatloop",
   "version": "0.6.2",
-  "main": "main.cjs",
+  "main": "src/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test.cjs",
-    "pack": "node mark.cjs && node pack.cjs",
-    "portable": "npm run pack && node portable.cjs",
-    "prestart": "node mark.cjs && node build-bar.cjs"
+    "test": "node --test tests/test.cjs",
+    "pack": "node scripts/mark.cjs && node scripts/pack.cjs",
+    "portable": "npm run pack && node scripts/portable.cjs",
+    "prestart": "node scripts/mark.cjs && node scripts/build-bar.cjs"
   },
   "license": "MIT",
   "description": "Local music player for osu!stable and osu!lazer",

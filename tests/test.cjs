@@ -1,7 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
-const scan=require('./scan.cjs')
+const scan=require('../src/scan.cjs')
 test('stable: group difficulties, skip missing files and paths outside the map',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'beatloop-test-'))
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
@@ -23,8 +23,8 @@ test('stable: group difficulties, skip missing files and paths outside the map',
 test('unavailable folders return warnings',()=>assert.equal(scan(['missing-example-folder']).errors.length,1))
 
 
-const watchLibrary=require('./watch.cjs')
-const createLibrary=require('./library.cjs')
+const watchLibrary=require('../src/watch.cjs')
+const createLibrary=require('../src/library.cjs')
 
 for(const type of ['stable','lazer']){
   test(type+': notify once for a burst of file writes and stop when disconnected',async t=>{
@@ -108,11 +108,11 @@ test('lazer: import from a live synthetic Realm while it stays open',{timeout:20
   assert.equal(result.tracks[0].title,'Fixture')
   assert.ok(result.tracks[0].added>0)
 })
-const {placement,contentBox}=require('./taskbar.cjs')
-const {parseTiming,nextHit}=require('./nightcore.js')
+const {placement,contentBox}=require('../src/taskbar.cjs')
+const {parseTiming,nextHit}=require('../src/nightcore.js')
 
 test('Windows icon frames have a transparent surround, dark disc, white play symbol and pink rim',()=>{
-  const bitmap=require('./mark.cjs')
+  const bitmap=require('../scripts/mark.cjs')
   for(const size of [16,24,32,64,256]){
     const bytes=bitmap(size)
     assert.equal(bytes.length,size*size*4)

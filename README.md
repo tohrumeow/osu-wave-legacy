@@ -1,10 +1,14 @@
-# <img src="design/wave.svg" alt="" width="34"> osu!wave
+# <img src="src/assets/wave.svg" alt="" width="34"> osu!wave
 
 Неофициальный локальный плеер для osu!stable и osu!lazer на Windows x64. Работает без запуска игры и входа в аккаунт.
 
 **[Скачать osu!wave для Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe)** · [English](#english)
 
-Сохраните `osu-wave.exe` в удобное место и запустите двойным щелчком. Установка и отдельная папка рядом с EXE не нужны. При первом открытии каждой сборки программа распаковывает компоненты в `%LOCALAPPDATA%\Beatloop\releases`. При следующих запусках распаковка не нужна. Список треков сохраняется в `%APPDATA%\beatloop\library-v1.json` и обновляется в фоне. Чтобы освободить место, закройте приложение и удалите папки старых версий из releases. Если удалить текущую версию, EXE восстановит её при следующем запуске. Настройки остаются в профиле Windows. Сборка без цифровой подписи. Музыка и карты в комплект не входят.
+1. Скачайте `osu-wave.exe` по ссылке выше или откройте [последний выпуск](https://github.com/tohrumeow/beatloop/releases/latest) и выберите этот файл в разделе Assets.
+2. Запустите EXE двойным щелчком. Установка и отдельная папка рядом с файлом не нужны. Сборка без цифровой подписи.
+3. Выберите трек. Если список пуст, нажмите «Папки» и укажите папку с картами osu!.
+
+Музыка и карты в комплект не входят. При первом запуске каждой версии плеер распаковывает компоненты в `%LOCALAPPDATA%\Beatloop\releases`. При следующих запусках распаковка не нужна.
 
 ## Библиотека
 
@@ -46,15 +50,26 @@
 
 ## Данные
 
+Список треков хранится в `%APPDATA%\beatloop\library-v1.json` и обновляется в фоне. Чтобы освободить место, закройте приложение и удалите папки старых версий из `%LOCALAPPDATA%\Beatloop\releases`. При удалении текущей версии EXE восстановит её при следующем запуске. Настройки остаются в профиле Windows.
+
 Плеер читает файлы .osu или временную копию [базы lazer](https://github.com/ppy/osu/wiki/User-file-storage). Если импорт не удался, закройте игру и повторите обновление. Сложности с общим аудиофайлом объединяются. Папки, любимые, темы, скорость и громкость сохраняются локально. Удаление папки из списка сохраняет файлы на диске. Запрос превью передаёт номер набора на серверы osu! и может использовать браузерный кеш.
 
 ## English
 
 Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe). The unsigned app extracts components only once per build to %LOCALAPPDATA%\\Beatloop\\releases and loads a local library cache on subsequent launches. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×), DT (1.5×) or NC (1.5× with raised pitch and optional synchronized drums). Playback automatically shows a compact controller on the taskbar. Right-click it and select «Скрыть с панели задач» to hide it. The tray menu can restore it. Use «На панель» for a controller-only view. Use «Темы» to customize the mini player. Left-click the tray icon for the floating player, right-click for controls. Russian interface. Online playback is limited to official previews.
 
+## Исходный код
+
+| Папка | Содержимое |
+| --- | --- |
+| [src](src) | Окно плеера, интерфейс, библиотека треков и капсула на панели задач |
+| [src/assets](src/assets) | Значок приложения и курсоры |
+| [scripts](scripts) | Сборка EXE, загрузчик и определение положения панели Windows |
+| [tests](tests) | Тесты и генератор тестовой базы lazer |
+
 ## Сборка
 
-Windows x64, Node.js 24, npm и tar.exe и компилятор csc.exe из .NET Framework 4.8. Для Realm нужен нативный модуль realm.node. При отключённых установочных скриптах разрешите установку Realm и Electron.
+Выполняйте команды в корне репозитория. Нужны Windows x64, Node.js 24, npm, tar.exe и компилятор csc.exe из .NET Framework 4.8. Для Realm нужен нативный модуль realm.node. При отключённых установочных скриптах разрешите установку Realm и Electron.
 
 ```sh
 npm ci

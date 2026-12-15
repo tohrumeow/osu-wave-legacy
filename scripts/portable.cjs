@@ -2,7 +2,7 @@ const {execFileSync}=require('node:child_process')
 const fs=require('node:fs')
 const {join}=require('node:path')
 const {createHash}=require('node:crypto')
-const {version}=require('./package.json')
+const {version}=require('../package.json')
 const run=(exe,args)=>execFileSync(exe,args,{stdio:'inherit',windowsHide:true})
 const zip='dist/payload.zip'
 fs.mkdirSync('dist/portable',{recursive:true})
@@ -13,5 +13,5 @@ run(join(process.env.SystemRoot,'Microsoft.NET','Framework64','v4.0.30319','csc.
   '/nologo','/target:winexe','/platform:x64','/optimize','/codepage:65001',
   '/reference:System.IO.Compression.dll','/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll',
   '/win32icon:dist\\osu-wave.ico','/resource:dist\\payload.zip,payload.zip',
-  '/out:dist\\portable\\osu-wave.exe','Launcher.cs','dist\\Build.cs'
+  '/out:dist\\portable\\osu-wave.exe',join(__dirname,'Launcher.cs'),'dist\\Build.cs'
 ])

@@ -7,5 +7,5 @@ fs.mkdirSync('dist',{recursive:true})
 execFileSync(path.join(framework,'csc.exe'),[
   '/nologo','/optimize','/target:exe','/out:dist/bar-metrics.exe',
   ...references.map(name=>'/reference:'+path.join(framework,'WPF',name+'.dll')),
-  'bar-metrics.cs'
+  path.join(__dirname,'bar-metrics.cs')
 ],{stdio:'inherit',windowsHide:true})

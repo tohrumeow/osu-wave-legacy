@@ -18,7 +18,7 @@ static class Launcher {
     static readonly string Exe=Path.Combine(Release,"osu-wave.exe");
 
     static bool Ready(){
-        return File.Exists(Exe) && File.Exists(Path.Combine(Release,"resources","app","main.cjs"))
+        return File.Exists(Exe) && File.Exists(Path.Combine(Release,"resources","app","src","main.cjs"))
             && File.Exists(Path.Combine(Release,"resources","app","bar-metrics.exe"))
             && File.Exists(Path.Combine(Release,"icudtl.dat"));
     }
