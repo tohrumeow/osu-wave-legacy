@@ -30,18 +30,32 @@ class BarMetrics {
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
     static extern int GetClassName(IntPtr hwnd,StringBuilder name,int length);
 
+    [DllImport("user32.dll")]
+    static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")]
+    static extern int GetSystemMetrics(int index);
+    static bool Visible(IntPtr bar, Rect r) {
+        if(bar==IntPtr.Zero || !IsWindowVisible(bar) || r.Top<0 ||
+           r.Top+24>GetSystemMetrics(1) || r.Bottom>GetSystemMetrics(1)+2)return false;
+        int y=(r.Top+r.Bottom)/2;
+        // Test the tray itself, never a point inside our own capsule.
+        var clock=GetAncestor(WindowFromPoint(new Point {X=r.Right-24,Y=y}),2);
+        var start=GetAncestor(WindowFromPoint(new Point {X=r.Left+8,Y=y}),2);
+        if(clock!=bar && start!=bar)return false;
+        Rect bounds;
+        var foreground=GetForegroundWindow();
+        if(foreground!=bar && !IsIconic(foreground) && GetWindowRect(foreground,out bounds) &&
+           bounds.Left<=r.Left+1 && bounds.Right>=r.Right-1 && bounds.Top<=0 && bounds.Bottom>=r.Bottom-1){
+            var cls=new StringBuilder(128);
+            GetClassName(foreground,cls,cls.Capacity);
+            if(cls.ToString()!="Progman" && cls.ToString()!="WorkerW")return false;
+        }
+        return true;
+    }
     static string Read(bool debug) {
         IntPtr bar=FindWindow("Shell_TrayWnd",null);
         Rect r,tray;
         if(!GetWindowRect(bar,out r))return "missing";
-        Rect bounds;
-        var foreground=GetForegroundWindow();
-        if(foreground!=bar && !IsIconic(foreground) && GetWindowRect(foreground,out bounds) && bounds.Left<=r.Left && bounds.Right>=r.Right &&
-           bounds.Top<=0 && bounds.Bottom>=r.Bottom){
-            var cls=new StringBuilder(128);
-            GetClassName(foreground,cls,cls.Capacity);
-            if(cls.ToString()!="Progman" && cls.ToString()!="WorkerW")return "fullscreen";
-        }
         int left=r.Left;
         int right=GetWindowRect(FindWindowEx(bar,IntPtr.Zero,"TrayNotifyWnd",null),out tray)
             ? tray.Left : r.Right;
@@ -68,31 +82,46 @@ class BarMetrics {
     }
     static void Main(string[] args){
         try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch(EntryPointNotFoundException){}
-        bool debug=args.Length>0;
-        if(!debug)ThreadPool.QueueUserWorkItem(delegate { Console.ReadLine(); Environment.Exit(0); });
-        string last=null;
-        do{
-            string next;
-            try{next=Read(debug);}catch(Exception){next="missing";}
-            if(next!=last)Console.WriteLine(next);
-            last=next;
-            if(!debug){
-                // The shell can jump ahead during minimize. Check z-order cheaply
-                // between full UI Automation scans, without re-reading every button.
-                string[] fields=next.Split(' ');
-                if(fields.Length!=5){Thread.Sleep(650);continue;}
-                IntPtr bar=FindWindow("Shell_TrayWnd",null);
-                var spot=new Point {X=int.Parse(fields[2])-50,Y=(int.Parse(fields[1])+int.Parse(fields[3]))/2};
-                for(int i=0;i<22;i++){
-                    Thread.Sleep(100);
-                    bool covered=GetAncestor(WindowFromPoint(spot),2)==bar;
-                    string state=covered?"1":"0";
-                    if(fields[4]==state)continue;
-                    fields[4]=state;
-                    last=string.Join(" ",fields);
-                    Console.WriteLine(last);
+        if(args.Length>0){
+            IntPtr bar=FindWindow("Shell_TrayWnd",null);
+            Rect r;
+            if(GetWindowRect(bar,out r)){
+                int y=(r.Top+r.Bottom)/2;
+                Console.WriteLine("Taskbar {0}, bounds {1}/{2}, screen {3}, visible {4}, window {5}",bar,r.Top,r.Bottom,GetSystemMetrics(1),Visible(bar,r),IsWindowVisible(bar));
+                foreach(var x in new int[]{r.Left+8,r.Right-24}){
+                    var handle=GetAncestor(WindowFromPoint(new Point {X=x,Y=y}),2);
+                    var name=new StringBuilder(128);
+                    GetClassName(handle,name,name.Capacity);
+                    Console.WriteLine("{0}: {1} {2}",x,handle,name);
                 }
             }
-        }while(!debug);
+            Console.WriteLine(Read(true));return;
+        }
+        ThreadPool.QueueUserWorkItem(delegate { Console.ReadLine(); Environment.Exit(0); });
+        // UI Automation can block on Explorer. Measure the gap separately so the
+        // visibility check keeps running when the foreground window changes.
+        ThreadPool.QueueUserWorkItem(delegate {
+            while(true){
+                try { geometry=Read(false); } catch { geometry="missing"; }
+                Thread.Sleep(1500);
+            }
+        });
+        string last=null;
+        while(true){
+            IntPtr bar=FindWindow("Shell_TrayWnd",null);
+            Rect r;
+            string next="missing";
+            if(GetWindowRect(bar,out r) && Visible(bar,r)){
+                string[] fields=geometry.Split(' ');
+                if(fields.Length==5 && int.Parse(fields[1])==r.Top && int.Parse(fields[3])==r.Bottom){
+                    var spot=new Point {X=int.Parse(fields[2])-50,Y=(r.Top+r.Bottom)/2};
+                    fields[4]=GetAncestor(WindowFromPoint(spot),2)==bar?"1":"0";
+                    next=string.Join(" ",fields);
+                }
+            }
+            if(next!=last){Console.WriteLine(next);last=next;}
+            Thread.Sleep(24);
+        }
     }
+    static volatile string geometry="missing";
 }

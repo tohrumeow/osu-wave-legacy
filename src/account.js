@@ -1,5 +1,8 @@
 const account=(()=>{
-  let profile=JSON.parse(localStorage.osuProfile||'null'),syncing=false
+  // A v0.8 lookup was public and cannot establish the signed-in identity.
+  localStorage.removeItem('osuProfile')
+  let owner=null,guest=null,syncing=false,searching=false,loggingIn=false
+  const identity=(action,value)=>player.identity(action,value).catch(()=>({error:'failed'}))
   const stats=JSON.parse(localStorage.listening||'{"tracks":{},"days":{},"modes":{}}')
   let state,dirty=false,previous=0
   const local=()=>filter==='profile'&&!$('landing').hidden
@@ -27,44 +30,120 @@ const account=(()=>{
     if(sample.played||performance.now()-previous>5000){
       previous=performance.now()
       save()
-      if(local()&&!$('landing').matches(':focus-within'))render(true)
+      if(local()&&!guest&&!$('landing').matches(':focus-within'))render(true)
     }
   }
-  function disconnect(){
-    profile=null
-    localStorage.removeItem('osuProfile')
-    render(true)
+  function updateMenu(){
+    $('profileName').textContent=owner?.username||tr('Профиль')
+    $('profileMenu').title=owner?.username||tr('Профиль')
+    $('signIn').hidden=!!owner
+    $('signOut').hidden=!owner
+    const avatar=$('smallAvatar')
+    if(owner){
+      const img=new Image()
+      img.alt=''
+      img.onerror=()=>{if(avatar.contains(img))avatar.innerHTML=icon('user')}
+      img.src=owner.avatar
+      avatar.replaceChildren(img)
+    }else avatar.innerHTML=icon('user')
   }
-  async function sync(key,manual){
-    if(syncing)return
+  function visit(person=null){
+    guest=person
+    shelf.navigate('profile')
+  }
+  async function disconnect(){
+    const result=await identity('logout')
+    if(result?.error)return toast(tr('Не удалось выйти'))
+    owner=null
+    updateMenu()
+    visit()
+  }
+  async function refresh(manual){
+    if(syncing||!owner)return
     syncing=true
-    const form=$('connect').querySelector('form')
-    form.querySelector('button').disabled=true
-    $('linkStatus').textContent=tr('Синхронизация…')
+    const old=owner
     if(local())render(true)
-    try{
-      const data=await player.profile(key)
-      if(!data)throw Error()
-      localStorage.osuProfile=JSON.stringify(data)
-      profile=data
-      if(manual)$('connect').close()
+    const result=await identity('refresh')
+    syncing=false
+    if(owner!==old)return
+    if(result?.account){
+      owner=result.account
+      updateMenu()
       if(manual)toast(tr('Профиль обновлён'))
-    }catch{
-      const message=tr('Проверьте ник и соединение. Профиль не удалось загрузить.')
-      if($('connect').open)$('linkStatus').textContent=message
-      else if(manual)toast(message)
-    }finally{
-      syncing=false
-      form.querySelector('button').disabled=false
-      if(local())render(true)
-    }
+    }else if(manual)toast(tr('Проверьте ник и соединение. Профиль не удалось загрузить.'))
+    if(local())render(true)
+  }
+  function search(){
+    $('linkStatus').textContent=''
+    $('connect').showModal()
+    $('username').select()
+  }
+  function signIn(){
+    if(loggingIn)return
+    $('authStatus').textContent=''
+    $('oauthSetup').hidden=false
+    $('signin').showModal()
   }
   function init(){
-    $('connect').querySelector('form').onsubmit=e=>{
-      e.preventDefault()
-      sync($('username').value,true)
+    const menu=$('profileActions')
+    $('profileMenu').onclick=()=>{
+      const rect=$('profileMenu').getBoundingClientRect()
+      menu.style.left=Math.max(8,rect.right-252)+'px'
     }
-    if(profile&&Date.now()-profile.updated>86400000)sync(String(profile.id),false)
+    for(const [id,action] of Object.entries({goHome:()=>visit(),findUser:search,privacyButton:()=>$('privacy').showModal(),signIn,signOut:disconnect})){
+      $(id).onclick=()=>{menu.hidePopover();action()}
+    }
+    $('authPrivacy').onclick=()=>$('privacy').showModal()
+    $('policy').onclick=()=>identity('policy')
+    $('register').onclick=()=>identity('register')
+    $('loopback').onclick=()=>$('loopback').select()
+    $('connect').querySelector('form').onsubmit=async e=>{
+      e.preventDefault()
+      if(searching)return
+      searching=true
+      $('linkStatus').textContent=tr('Синхронизация…')
+      const result=await player.profile($('username').value).catch(()=>null)
+      searching=false
+      if(!$('connect').open)return
+      if(!result){
+        $('linkStatus').textContent=tr('Проверьте ник и соединение. Профиль не удалось загрузить.')
+        return
+      }
+      $('connect').close()
+      visit(result)
+    }
+    $('signin').onclose=()=>{
+      $('clientSecret').value=''
+      if(loggingIn)identity('cancel')
+    }
+    $('signin').querySelector('form').onsubmit=async e=>{
+      e.preventDefault()
+      if(loggingIn)return
+      loggingIn=true
+      $('authStatus').textContent=tr('Подтвердите вход в браузере. Для отмены закройте окно.')
+      $('oauthSetup').hidden=true
+      const result=identity('login',{id:$('clientId').value.trim(),secret:$('clientSecret').value.trim()})
+      $('clientSecret').value=''
+      const data=await result
+      loggingIn=false
+      if(!data?.account){
+        $('oauthSetup').hidden=false
+        $('authStatus').textContent=tr(({client:'Проверьте Client ID, Client Secret и адрес возврата.',denied:'Вход отменён',
+          cancelled:'Время ожидания истекло или вход отменён.',port:'Локальный порт 42819 занят.'})[data?.error]||'Войти не удалось. Попробуйте ещё раз.')
+        return
+      }
+      $('signin').close()
+      owner=data.account
+      updateMenu()
+      visit()
+    }
+    identity('info').then(result=>{
+      $('loopback').value=result?.redirect||''
+      owner=result?.account
+      updateMenu()
+      if(local())render(true)
+      if(owner&&Date.now()-owner.updated>86400000)refresh(false)
+    })
     audio.addEventListener('seeking',()=>{
       if(audio.loop&&state?.position>audio.duration-1&&audio.currentTime<0.15)reset()
       else baseline()
@@ -82,6 +161,15 @@ const account=(()=>{
     return value(Math.floor(m/60),'hour')+' '+value(m%60,'minute')
   }
   function draw(root,open){
+    const profile=guest||owner
+    const bar=tag('div','','profileNav')
+    const home=tag('button',tr('Мой профиль'),guest?'':'active')
+    home.onclick=()=>visit()
+    const find=tag('button',tr('Поиск игроков'),guest?'active':'')
+    find.insertAdjacentHTML('afterbegin',icon('search'))
+    find.onclick=search
+    bar.append(home,find,tournaments.button('shield','Данные и подключения',()=>$('privacy').showModal()))
+    root.append(bar)
     const hero=tag('div','','profileHero')
     if(profile?.banner){
       const cover=new Image()
@@ -102,16 +190,19 @@ const account=(()=>{
     const name=tag('div','','identity')
     name.append(tag('h2',profile?.username||tr('Мой профиль')))
     hero.append(avatar,name)
-    if(profile){
+    if(guest){
+      name.append(tag('small',tr('Публичный профиль')))
+      hero.append(tournaments.button('site','Открыть на osu!',()=>identity('visit',profile.id)))
+    }else if(profile){
       const updated=new Date(profile.updated).toLocaleString(language(),{dateStyle:'short',timeStyle:'short'})
-      name.append(tag('small',syncing?tr('Синхронизация…'):tr('Обновлено')+' '+updated))
-      const refresh=tournaments.button('refresh','Обновить профиль',()=>sync(String(profile.id),true))
-      const unlink=tournaments.button('unlink','Отключить профиль',disconnect)
-      refresh.disabled=unlink.disabled=syncing
-      hero.append(refresh,unlink)
+      name.append(tag('small',syncing?tr('Синхронизация…'):profile.updated?tr('Обновлено')+' '+updated:tr('Войти удалось. Обновите подборки.')))
+      const reload=tournaments.button('refresh','Обновить профиль',()=>refresh(true))
+      const unlink=tournaments.button('unlink','Выйти из osu!wave',disconnect)
+      reload.disabled=syncing
+      hero.append(reload,unlink)
     }else{
-      const link=tag('button',tr('Подключить osu!'),'linkProfile')
-      link.onclick=()=>{$('linkStatus').textContent='';$('connect').showModal();$('username').focus()}
+      const link=tag('button',tr('Войти через osu!'),'linkProfile')
+      link.onclick=signIn
       name.append(link)
     }
     root.append(hero)
@@ -125,6 +216,26 @@ const account=(()=>{
         links.append(b)
       }
       root.append(links)
+    }
+    if(guest){
+      const resolve=music.index(all)
+      const list=guest.played.map(resolve).filter(Boolean)
+      root.append(tag('h3',tr('Часто играемые')))
+      for(const row of list.slice(0,10)){
+        const button=tag('button','','ranking')
+        const image=new Image()
+        image.className='thumb'
+        image.alt=''
+        if(row.cover)image.src=row.cover
+        image.onerror=()=>image.remove()
+        const meta=tag('div','','meta')
+        meta.append(tag('div',row.title),tag('small',row.artist))
+        button.append(image,meta,tag('small',tr(row.source)),tag('b','×'+row.ref.count))
+        button.onclick=()=>{queue=list;historyStack=[];select(row,true)}
+        root.append(button)
+      }
+      if(!list.length)root.append(tag('p',tr('Треков не найдено')))
+      return
     }
     const songs=Object.values(stats.tracks).sort((a,b)=>b.plays-a.plays||b.time-a.time)
     const total=songs.reduce((n,t)=>n+t.time,0)
@@ -197,5 +308,5 @@ const account=(()=>{
     }
     root.append(tag('p',tr('Прослушивание засчитывается через 30 секунд или половину короткого трека. Превью не учитываются.')))
   }
-  return {draw,init,reset,tick}
+  return {draw,init,reset,tick,updateMenu}
 })()

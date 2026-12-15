@@ -137,6 +137,7 @@ const shelf=(()=>{
     const page=group(),lib=page==='Все',owc=tournaments.active()
     const landing=!lib&&!owc&&!selected
     for(const b of document.querySelectorAll('nav button'))b.classList.toggle('active',b.dataset.page===page)
+    $('profileMenu').classList.toggle('active',page==='profile')
     for(const b of document.querySelectorAll('#sources button'))b.classList.toggle('active',b.dataset.filter===filter)
     $('landing').hidden=!landing
     $('list').hidden=landing
@@ -250,5 +251,5 @@ const shelf=(()=>{
       else open(p)
     }
   }
-  return {init,layout,tracks,button,group,personal,emptyList:()=>personal()&&!selected.songs.length}
+  return {init,layout,tracks,button,group,personal,navigate,emptyList:()=>personal()&&!selected.songs.length}
 })()

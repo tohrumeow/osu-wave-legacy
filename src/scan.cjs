@@ -51,16 +51,19 @@ function lazer(root,add){
         wanted.set(key,{...(set.OnlineID>0?{setId:set.OnlineID}:{}),...(beat.OnlineID>0?{mapId:beat.OnlineID}:{}),artist:m.Artist,title:m.Title,mapper:m.Author?.Username,map,
           image:m.BackgroundFile?.toLowerCase(),source:'lazer',added})
       }
-      const files=new Map()
+      const files=new Map(),assets=[]
       for(const item of set.Files){
         const name=item.Filename.toLowerCase()
-        if(!wanted.has(name) && !/\.(jpe?g|png|webp)$/i.test(name)) continue
+        if(!wanted.has(name) && !/\.(jpe?g|png|webp|gif|osb|mp4|m4v|avi|mkv|webm|mov|mpg|wmv)$/i.test(name)) continue
         const h=item.File.Hash
-        if(/^[a-f0-9]{64}$/i.test(h)) files.set(name,join(root,'files',h[0],h.slice(0,2),h))
+        if(!/^[a-f0-9]{64}$/i.test(h))continue
+        files.set(name,join(root,'files',h[0],h.slice(0,2),h))
+        if(!wanted.has(name)&&assets.length<6000)assets.push([name,h])
       }
       for(const [key,{image,...track}] of wanted){
         const audio=files.get(key)
-        if(audio && fs.existsSync(audio)) add({...track,audio,cover:files.get(image)})
+        if(audio && fs.existsSync(audio)) add({...track,audio,cover:files.get(image),
+          ...(assets.length>1||assets.some(([name])=>name!==image)?{assets}:{})})
       }
     }
   }finally{

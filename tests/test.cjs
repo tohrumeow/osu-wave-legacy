@@ -137,8 +137,7 @@ test('taskbar uses space left of the notification area and fits smaller gaps',()
   assert.equal(short.height,26)
   assert.equal(short.y,1052)
   for(const gap of [null,{x:1630,y:1032,width:120,height:48}]){
-    const box=placement(display,gap)
-    assert.ok(box.y+box.height<=display.workArea.height)
+    assert.equal(placement(display,gap),null)
   }
 })
 test('visible capsule stays centred between the desktop and screen edge at different scales',()=>{
@@ -305,4 +304,111 @@ test('every OWC edition has local artwork',()=>{
   const covers=fs.readdirSync(path.join(__dirname,'../src/assets/owc'))
   for(const year of new Set(require('../src/owc.json').rows.map(t=>t.year)))
     assert.equal(covers.filter(name=>name.startsWith(year+'.')).length,1)
+})
+test('OAuth accepts only the matching loopback response and requests identity only',async()=>{
+  const {identify,redirect}=require('../src/oauth.cjs')
+  const calls=[]
+  let challenge
+  const open=async url=>{
+    const auth=new URL(url)
+    assert.equal(auth.origin,'https://osu.ppy.sh')
+    assert.equal(auth.pathname,'/oauth/authorize')
+    assert.equal(auth.searchParams.get('scope'),'identify')
+    assert.equal(auth.searchParams.has('client_secret'),false)
+    assert.equal(auth.searchParams.get('redirect_uri'),redirect)
+    challenge=auth.searchParams.get('code_challenge')
+    const invalid=await fetch(redirect+'?state=bad&code=bogus')
+    assert.equal(invalid.status,400)
+    const good=await fetch(redirect+'?state='+auth.searchParams.get('state')+'&code=test-code')
+    assert.equal(good.status,200)
+  }
+  const request=async(url,params)=>{
+    assert.equal(new URL(url).origin,'https://osu.ppy.sh')
+    assert.equal(params.redirect,'error')
+    calls.push(new URL(url).pathname)
+    if(url.endsWith('/oauth/token')){
+      assert.equal(params.body.get('code'),'test-code')
+      assert.equal(require('node:crypto').createHash('sha256').update(params.body.get('code_verifier')).digest('base64url'),challenge)
+      return Response.json({access_token:'fake-token',refresh_token:'unused'})
+    }
+    assert.equal(params.headers.Authorization,'Bearer fake-token')
+    return Response.json({id:42,username:'Test',email:'excluded'})
+  }
+  assert.deepEqual(await identify({id:'123',secret:'test-only-not-real'},open,AbortSignal.timeout(6000),request),{id:42,username:'Test'})
+  assert.deepEqual(calls,['/oauth/token','/api/v2/me','/api/v2/oauth/tokens/current'])
+})
+test('identity link cannot be made from a lookup, swapped on refresh or restored after logout',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-test-id-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const crypto={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s),decryptString:s=>s.toString()}
+  const factory=require('../src/identity.cjs')
+  const user={id:25,username:'Example'}
+  const init=()=>factory(dir,crypto,()=>{},async()=>user,async()=>({id:39,username:'Other'}))
+  const id=init()
+  assert.equal((await id('info')).account,null)
+  assert.ok((await id('search','mrekk')).error)
+  assert.equal((await id('login',{})).account.id,25)
+  assert.equal((await init()('info')).account.username,'Example')
+  assert.ok((await id('refresh')).error)
+  assert.equal((await id('info')).account.id,25)
+  await id('logout')
+  assert.equal((await init()('info')).account,null)
+})
+test('storyboard handles animation frames, layer selection, loops, curves and seeks',()=>{
+  const {parse,frame,at,value,ease}=require('../src/storyboard.js')
+  const board=parse('[Events]\nVideo,-45,"clip.mp4"\nSprite,Fail,Centre,"skip.png",0,0\n F,0,0,50,0,1\nAnimation,Foreground,Centre,"sb\\art.jpg",320,240,3,100,LoopOnce\n L,1000,3\n  F,0,0,400,0,1\n  R,0,0,400,0,3\n M,0,1000,2200,320,240,360,240')
+  assert.equal(board.video.offset,-45)
+  assert.equal(board.sprites.length,1)
+  const s=board.sprites[0]
+  assert.equal(s.start,1000)
+  assert.equal(s.end,2200)
+  assert.equal(frame(s,1000),'sb/art0.jpg')
+  assert.equal(frame(s,1900),'sb/art2.jpg')
+  assert.equal(value(at(s.channels.F,2000),2000),.5)
+  assert.equal(value(at(s.channels.F,1100),1100),.25)
+  assert.equal(value(at(s.channels.M,1600),1600),340)
+  for(let i=0;i<=34;i++)assert.ok(Number.isFinite(ease(i,.75)))
+})
+test('stable exposes local storyboard media only, not paths in untrusted events',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-test-sb-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const map=path.join(dir,'test.osu')
+  fs.writeFileSync(map,'[General]\nWidescreenStoryboard: 1\n[Events]\nVideo,0,"clip.webm"\n[HitObjects]\n')
+  fs.writeFileSync(path.join(dir,'demo.osb'),'[Events]\nSprite,Background,Centre,"../a.png",0,0')
+  fs.writeFileSync(path.join(dir,'clip.webm'),'video')
+  fs.writeFileSync(path.join(dir,'not-media.txt'),'test')
+  const {get}=require('../src/story-files.cjs')
+  const track={map:require('node:url').pathToFileURL(map).href,source:'stable'}
+  assert.equal(await get(track,false),true)
+  const result=await get(track,true)
+  assert.equal(result.wide,true)
+  assert.deepEqual(Object.keys(result.urls),['clip.webm'])
+})
+test('no floating fallback is created for a hidden, moved or missing taskbar',()=>{
+  const display={bounds:{x:0,y:0,width:1920,height:1080},workArea:{x:0,y:0,width:1920,height:1080}}
+  assert.equal(placement(display,null),null)
+  assert.equal(placement(display,{x:1200,y:1078,width:500,height:48}),null)
+  assert.equal(placement(display,{x:1200,y:950,width:500,height:40}),null)
+  assert.equal(placement(display,{x:1200,y:1032,width:500,height:48}).y,1040)
+})
+test('capsule hides immediately on missing bounds and reappears without stealing focus',()=>{
+  const {positionCapsule}=require('../src/taskbar.cjs')
+  const screen={getPrimaryDisplay:()=>({bounds:{x:0,y:0,width:1920,height:1080},workArea:{x:0,y:0,width:1920,height:1032}}),
+    screenToDipRect:(_,rect)=>rect}
+  let showing=false,bounds,shows=0
+  const win={setBounds:b=>{bounds=b},getBounds:()=>bounds,isVisible:()=>showing,
+    showInactive:()=>{shows++;showing=true},hide:()=>{showing=false},webContents:{send:()=>{}},
+    isAlwaysOnTop:()=>true,moveTop(){},setAlwaysOnTop(){}}
+  const signal=s=>positionCapsule(win,screen,s)
+  signal('missing')
+  assert.equal(showing,false)
+  signal('1181 1032 1694 1080 1')
+  assert.equal(showing,true)
+  signal('missing')
+  assert.equal(showing,false)
+  signal('missing')
+  assert.equal(shows,1)
+  signal('1181 1032 1694 1080 0')
+  assert.equal(showing,true)
+  assert.equal(shows,2)
 })

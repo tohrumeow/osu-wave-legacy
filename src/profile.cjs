@@ -38,10 +38,17 @@ function simplify(items,ranked){
   return ranked?rows.sort((a,b)=>b.count-a.count):rows
 }
 async function request(path){
-  const res=await fetch(origin+'/users/'+path,{headers:{'User-Agent':'osu!wave/0.8 (https://github.com/tohrumeow/beatloop)'},
-    signal:AbortSignal.timeout(15000)})
-  if(!res.ok||new URL(res.url).origin!==origin)throw Error('offline')
-  return res
+  let url=new URL(origin+'/users/'+path)
+  for(let n=0;n<3;n++){
+    if(url.origin!==origin||!url.pathname.startsWith('/users/'))break
+    const res=await fetch(url,{headers:{'User-Agent':'osu!wave/0.9 (https://github.com/tohrumeow/beatloop)'},
+      signal:AbortSignal.timeout(15000),redirect:'manual'})
+    if(res.ok)return res
+    await res.body?.cancel()
+    if(![301,302,307,308].includes(res.status)||!res.headers.has('location'))break
+    url=new URL(res.headers.get('location'),url)
+  }
+  throw Error('offline')
 }
 async function connect(input){
   const user=info(await (await request(userKey(input))).text())

@@ -1,4 +1,4 @@
-const {app,BrowserWindow,Tray,Menu,nativeImage,ipcMain,dialog,screen,shell,globalShortcut}=require('electron')
+const {app,BrowserWindow,Tray,Menu,nativeImage,ipcMain,dialog,screen,shell,globalShortcut,safeStorage,session}=require('electron')
 const fs=require('node:fs'),path=require('node:path')
 const createLibrary=require('./library.cjs')
 const {pathToFileURL}=require('node:url')
@@ -52,9 +52,21 @@ ipcMain.handle('setup',(_,lang,bindings)=>{
   return failed
 })
 let working=false
+let identity,libraryIndex=new Map()
+const trusted=event=>win&&!win.isDestroyed()&&event.sender===win.webContents&&event.senderFrame===win.webContents.mainFrame
+ipcMain.handle('identity',async(event,action,value)=>{
+  if(!trusted(event))return
+  try{return await identity(action,value)}
+  catch{return {error:'failed'}}
+})
+ipcMain.handle('story',async(event,audio,load)=>{
+  if(!trusted(event)||!libraryIndex.has(audio))return
+  try{return await require('./story-files.cjs').get(libraryIndex.get(audio),load===true)}
+  catch{return null}
+})
 let syncing=false
 ipcMain.handle('profile',async(event,key)=>{
-  if(event.sender!==win.webContents||syncing||typeof key!=='string'||key.length>200)return
+  if(!trusted(event)||syncing||typeof key!=='string'||key.length>200)return
   syncing=true
   try{return await require('./profile.cjs').connect(key)}
   catch{return null}
@@ -225,7 +237,9 @@ ipcMain.handle('library',async(_,action)=>{
       const base=pathToFileURL(downloads+path.sep).href
       for(const track of result.tracks)if(track.audio.startsWith(base))track.source='osu!wave'
     }
-    return {...result,roots,hasDownloads}
+    libraryIndex=new Map(result.tracks.map(t=>[t.audio,t]))
+    const tracks=result.tracks.map(({assets,...t})=>assets?{...t,visuals:true}:t)
+    return {...result,tracks,roots,hasDownloads}
   }
   if(action==='cache'){
     const saved=await library.restore(sources(),cache)
@@ -251,7 +265,7 @@ ipcMain.handle('wallpaper',async()=>{
 ipcMain.handle('preview',async(_,id)=>{
   if(!/^\d{1,10}$/.test(id))return
   const url='https://osu.ppy.sh/beatmapsets/'+id
-  const html=await (await fetch(url,{signal:AbortSignal.timeout(9000)})).text()
+  const html=await (await fetch(url,{signal:AbortSignal.timeout(9000),redirect:'error'})).text()
   for(const [,body] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)){
     if(!body.includes('"preview_url"'))continue
     const data=JSON.parse(body)
@@ -273,6 +287,17 @@ ipcMain.on('window',(_,cmd)=>{
 })
 if(!app.requestSingleInstanceLock())app.quit()
 else app.whenReady().then(()=>{
+  identity=require('./identity.cjs')(app.getPath('userData'),safeStorage,url=>shell.openExternal(url))
+  const ses=session.defaultSession
+  ses.setPermissionRequestHandler((wc,permission,done)=>done(false))
+  ses.setPermissionCheckHandler(()=>false)
+  ses.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(details,done)=>{
+    const url=new URL(details.url)
+    const allowed=url.protocol==='https:'&&!url.port&&!url.username&&!url.password&&
+      ['a.ppy.sh','assets.ppy.sh','b.ppy.sh'].includes(url.hostname)&&details.method==='GET'
+    done({cancel:!allowed})
+  })
+  app.on('before-quit',()=>{identity('cancel');require('./story-files.cjs').clear()})
   const icon=logo()
   try{roots=JSON.parse(fs.readFileSync(config,'utf8'))}
   catch{roots=[join(app.getPath('appData'),'osu'),join(process.env.LOCALAPPDATA,'osu!','Songs')].filter(p=>fs.existsSync(p))}

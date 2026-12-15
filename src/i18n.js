@@ -32,6 +32,40 @@ Nightcore · ×1,5 с повышением тона|Nightcore · ×1.5 with high
 Переключить скорость|Change speed|速度を変更
 Год турнира|Tournament year|大会年
 Профиль|Profile|プロフィール
+Поиск игроков|Find a player|プレイヤーを検索
+Данные и подключения|Privacy and connections|データと通信
+Войти через osu!|Sign in with osu!|osu! でログイン
+Выйти из osu!wave|Sign out of osu!wave|osu!wave からログアウト
+Не удалось выйти|Could not sign out|ログアウトできませんでした
+Поиск открывает публичные подборки игрока и не меняет ваш профиль.|View another player's public lists without changing your account.|自分のプロフィールを変更せず、他のプレイヤーの公開リストを閲覧できます。
+Найти|Search|検索
+Публичный профиль|Public profile|公開プロフィール
+Вход откроется на osu.ppy.sh в вашем браузере. Вводите пароль только там. Плеер запрашивает только подтверждение личности.|Sign in on osu.ppy.sh in your browser. Enter your password only there. The player requests the identify permission only.|ブラウザーで osu.ppy.sh にログインします。パスワードは公式サイトだけで入力してください。要求する権限は identify のみです。
+1. Открыть настройки osu!|1. Open osu! settings|1. osu! の設定を開く
+В разделе OAuth создайте приложение osu!wave. В поле Application Callback URL вставьте адрес ниже.|Create an OAuth application named osu!wave. Paste this address into Application Callback URL.|OAuth アプリ osu!wave を作成し、次のアドレスを Application Callback URL に貼り付けてください。
+2. Вставьте Client ID и Client Secret вашего приложения. Они нужны только на время входа. Никому их не отправляйте.|2. Enter your app’s Client ID and Client Secret for this sign-in only. Never share them with anyone.|2. 今回のログイン用にアプリの Client ID と Client Secret を入力してください。他の人と共有しないでください。
+Продолжить в браузере|Continue in browser|ブラウザーで続行
+Подтвердите вход в браузере. Для отмены закройте окно.|Approve access in your browser. Close this dialog to cancel.|ブラウザーで承認してください。キャンセルするにはこの画面を閉じます。
+Проверьте Client ID, Client Secret и адрес возврата.|Check the Client ID, Client Secret and callback URL.|Client ID、Client Secret、コールバック URL を確認してください。
+Вход отменён|Sign-in cancelled|ログインをキャンセルしました
+Время ожидания истекло или вход отменён.|Sign-in expired or cancelled.|ログインがタイムアウトしたか、キャンセルされました。
+Локальный порт 42819 занят.|Local port 42819 is busy.|ローカルポート 42819 は使用中です。
+Войти не удалось. Попробуйте ещё раз.|Sign-in failed. Try again.|ログインできません。もう一度お試しください。
+Войти удалось. Обновите подборки.|Signed in. Refresh to load your lists.|ログイン済みです。リストを更新してください。
+На этом компьютере|On this computer|この PC 上のデータ
+История прослушивания, локальные любимые треки, плейлисты и пути к файлам хранятся в профиле Windows. Плеер не отправляет их разработчику. Встроенной аналитики и рекламных трекеров нет.|Listening history, local favorites, playlists and file paths stay in your Windows profile. The player does not send them to the developer. It has no analytics or ad trackers.|再生履歴、ローカルのお気に入り、プレイリスト、ファイルパスは Windows プロフィール内に保存されます。開発者への送信、分析や広告のトラッキングはありません。
+Вход проходит в браузере. Локальный адрес 127.0.0.1 принимает одноразовый ответ. Плеер отправляет Client ID и Client Secret только на osu.ppy.sh, не сохраняет их и токены. Плеер запрашивает отзыв токена после проверки ID.|Sign-in uses your browser and a one-time callback on 127.0.0.1. The player sends the Client ID and Client Secret only to osu.ppy.sh and does not save them or tokens. It requests token revocation after verifying your ID.|ブラウザーでログインし、127.0.0.1 で一度だけ応答を受け取ります。Client ID と Client Secret は osu.ppy.sh にのみ送信します。これらとトークンは保存せず、ID 確認後に失効を要求します。
+Поиск отправляет ник или ID на osu!. Подключённый профиль и публичные подборки сохраняются с защитой Windows. Кнопка выхода удаляет эту копию. При запуске данные старше суток обновляются автоматически.|Search sends a name or ID to osu!. Your linked profile and public lists are stored with Windows encryption. Signing out deletes this copy. Data older than a day refreshes at startup.|検索時に名前か ID を osu! に送信します。連携したプロフィールと公開リストは Windows で暗号化し、ログアウト時に削除します。1日を過ぎたデータは起動時に更新します。
+Медиа и карты|Media and beatmaps|メディアとマップ
+a.ppy.sh и assets.ppy.sh отдают аватары и обложки, b.ppy.sh — превью, packs.ppy.sh — карты. Серверы видят ваш IP и запрошенные ресурсы. Изображения могут остаться в кэше.|a.ppy.sh and assets.ppy.sh serve images, b.ppy.sh serves previews and packs.ppy.sh serves maps. These servers receive your IP and resource requests. Images may be cached.|画像は a.ppy.sh と assets.ppy.sh、試聴は b.ppy.sh、マップは packs.ppy.sh を使用します。サーバーに IP とリクエストが送信され、画像がキャッシュされることがあります。
+Политика конфиденциальности osu!|osu! privacy policy|osu! プライバシーポリシー
+Обложка|Cover|ジャケット
+Сториборд|Storyboard|ストーリーボード
+Развернуть сториборд|Expand storyboard|ストーリーボードを拡大
+Автор карты отметил, что в ней есть яркие вспышки. Они могут быть опасны при фоточувствительной эпилепсии.|The mapper flagged flashing lights in this storyboard. They may trigger seizures for people with photosensitive epilepsy.|このマップには強い光の点滅があります。光感受性てんかんの発作を引き起こすおそれがあります。
+Оставить обложку|Keep cover|ジャケットのまま
+Показать|Show|表示
+Сториборд недоступен или формат видео не поддерживается|Storyboard unavailable or unsupported video format|ストーリーボードまたは動画形式がサポートされていません
 Плейлисты|Playlists|プレイリスト
 В плейлист|Add to playlist|プレイリストに追加
 Создать плейлист|New playlist|新規作成

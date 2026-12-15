@@ -133,4 +133,4 @@ async function importFile(file,target){
   if((await fs.stat(file)).size>MAX)throw Error('size')
   return unpack(await fs.readFile(file),target)
 }
-module.exports={download,unpack,importFile}
+module.exports={download,unpack,importFile,readEntry}

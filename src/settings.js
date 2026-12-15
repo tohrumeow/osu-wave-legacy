@@ -39,6 +39,7 @@
     editing=null
     localStorage.lang=$('lang').value
     setLanguage(localStorage.lang)
+    account.updateMenu()
     themes.translate()
     tournaments.options()
     sortLibrary()

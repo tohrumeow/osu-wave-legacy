@@ -280,6 +280,7 @@ document.querySelector('#web form').onsubmit=async e=>{
   }catch{$('message').textContent=tr('Превью недоступно. Проверьте ссылку и подключение.')}
 }
 function caption(){
+  visuals.track(current)
   nightcore.track(current?.map)
   $('title').textContent=$('title').title=current?.title||'osu!wave'
   $('artist').textContent=$('artist').title=current?.artist||tr('Выберите трек')
@@ -406,6 +407,7 @@ document.onkeydown=e=>{
   }
 }
 shelf.init()
+visuals.init()
 account.init()
 setSpeed(speed)
 // Show the last local snapshot first, then reconcile in the background.
