@@ -4,8 +4,10 @@ document.querySelectorAll('[data-win]').forEach(el=>el.onclick=()=>player.window
 document.querySelectorAll('.exit').forEach(el=>el.onclick=()=>el.parentNode.close())
 
 let all=[],visible=[],queue=[],current,filter='Все',busy=false,pending=false,timer,historyStack=[]
+let hasDownloads=false
 let order=localStorage.order||'recent'
 const fav=new Set(JSON.parse(localStorage.favorites||'[]'))
+const previewLikes=JSON.parse(localStorage.previewLikes||'{}')
 const speeds={ht:0.75,nm:1,dt:1.5,nc:1.5}
 const nightcore=createNightcore(audio,$('drums'))
 let speed=Object.hasOwn(speeds,localStorage.speed)?localStorage.speed:'nm'
@@ -23,13 +25,17 @@ function tag(name,text,cls=''){
 }
 function favorite(t){
   if(!t)return
-  if(t.pool && t.source==='превью'&&!all.some(item=>item.audio===t.audio)){
-    all.push({...t,pool:undefined,added:Date.now()})
+  const key=music.key(t)
+  if(fav.has(key)){
+    fav.delete(key)
+    delete previewLikes[key]
+  }else{
+    fav.add(key)
+    if(t.setId&&t.source==='превью')previewLikes[key]=music.ref(t)
   }
-  if(fav.has(t.audio))fav.delete(t.audio)
-  else fav.add(t.audio)
+  localStorage.previewLikes=JSON.stringify(previewLikes)
   localStorage.favorites=JSON.stringify([...fav])
-  if(filter==='fav')render(true)
+  if(filter==='fav'||filter==='profile')render(true)
   update()
 }
 function drawRow(t,index){
@@ -56,7 +62,7 @@ function drawRow(t,index){
   heart.innerHTML=icon('heart')
   heart.title=tr('В любимые')
   heart.setAttribute('aria-label',heart.title)
-  heart.classList.toggle('active',fav.has(t.audio))
+  heart.classList.toggle('active',fav.has(music.key(t)))
   heart.onclick=e=>{e.stopPropagation();favorite(t)}
   row.onclick=()=>{
     if(t.audio===current?.audio && !audio.paused)return audio.pause()
@@ -76,7 +82,14 @@ function drawRow(t,index){
     }
   }
   if(t.pool)tournaments.decorate(row,t,meta)
-  else row.append(meta,tag('small',tr(t.source)),heart)
+  else{
+    if(t.ref?.count&&filter==='profile')meta.lastChild.textContent+=' · ×'+t.ref.count
+    row.append(meta,tag('small',tr(t.source)))
+    if(t.source==='превью'&&t.setId)row.append(tournaments.button('site','Открыть на osu!',()=>player.map('set',t.setId)))
+    heart.classList.add('heart')
+    row.append(heart)
+  }
+  row.append(shelf.button(t))
   return row
 }
 
@@ -106,10 +119,15 @@ function render(preserve=false){
   const q=$('query').value.toLowerCase().trim()
   const top=list.scrollTop
   const anchor=visible[Math.floor(top/rowHeight)]?.audio
-  tournaments.show()
+  if(shelf.layout(preserve)){
+    visible=[]
+    rows.replaceChildren()
+    return
+  }
   const pool=tournaments.active()
-  visible=(pool?tournaments.tracks():all).filter(t=>(pool||filter==='Все'||filter===t.source||filter==='fav'&&fav.has(t.audio))
+  visible=(pool?tournaments.tracks():shelf.tracks()).filter(t=>(pool||filter==='playlists'||filter==='profile'||filter==='Все'||filter===t.source||filter==='fav'&&fav.has(music.key(t)))
     && (!q||[t.title,t.artist,t.mapper].join(' ').toLowerCase().includes(q)))
+  $('playList').disabled=!visible.length
   $('count').textContent=visible.length.toLocaleString(language())
   rows.replaceChildren()
   rows.style.height=visible.length*rowHeight+'px'
@@ -118,21 +136,12 @@ function render(preserve=false){
   list.scrollTop=i>=0?i*rowHeight+top%rowHeight:preserve?top:0
   viewport()
   if(!visible.length){
-    list.append(tag('p',!pool&&!all.length?tr('Укажите папку с картами osu!'):filter==='fav'&&!q?tr('Отметьте любимые треки сердечком.'):tr('Треков не найдено')))
-    if(!pool&&!all.length)list.append(Object.assign(tag('button',tr('Добавить папку'),'pink'),{onclick:()=>load('add')}))
+    list.append(tag('p',shelf.emptyList()?tr('Добавьте треки из библиотеки'):shelf.group()==='Все'&&!all.length?tr('Укажите папку с картами osu!'):filter==='fav'&&!q?tr('Отметьте любимые треки сердечком.'):tr('Треков не найдено')))
+    if(shelf.emptyList())list.append(Object.assign(tag('button',tr('Добавить треки'),'pink'),{onclick:()=>$('addSongs').click()}))
+    if(shelf.group()==='Все'&&!all.length)list.append(Object.assign(tag('button',tr('Добавить папку'),'pink'),{onclick:()=>load('add')}))
   }
 }
 $('query').oninput=()=>render()
-document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=async()=>{
-  document.querySelector('nav .active').classList.remove('active')
-  el.classList.add('active')
-  filter=el.dataset.filter
-  if(tournaments.active()){
-    $('query').value=''
-    await tournaments.prepare()
-  }
-  render()
-})
 const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
 function sortLibrary(){
   $('sort').querySelector('span').textContent=order==='recent'?tr('Сначала новые'):tr('По названию')
@@ -170,8 +179,15 @@ async function load(action){
   try{
     const result=await player.library(action)
     if(!result)return
-    const {tracks,errors,roots}=result
-    $('downloads').hidden=!result.hasDownloads
+    const {errors,roots}=result
+    hasDownloads=!!result.hasDownloads
+    const {unique:tracks,alias}=music.dedupe(result.tracks)
+    let migrated=false
+    for(const t of result.tracks){
+      if(t.setId&&fav.delete(t.audio)){fav.add(music.key(t));migrated=true}
+    }
+    if(migrated)localStorage.favorites=JSON.stringify([...fav])
+    if(alias.has(localStorage.last))localStorage.last=alias.get(localStorage.last).audio
     showFolders(roots,errors)
     if(errors.length && !automatic)toast(tr('Не все папки прочитаны. Подробности в настройках папок.'))
     const old=new Map(all.map(t=>[t.audio,t]))
@@ -181,16 +197,24 @@ async function load(action){
         const prev=old.get(t.audio)
         return prev.title===t.title && prev.cover===t.cover && prev.artist===t.artist && prev.added===t.added && prev.mapper===t.mapper && prev.map===t.map && prev.setId===t.setId && prev.mapId===t.mapId
       }))return
-    const fullQueue=queue===all || (!queue[0]?.pool&&queue.length===all.length)
-    all=[...all.filter(t=>t.source==='превью'),...tracks]
+    const fullQueue=queue===all||(!queue.length&&!current)
+    const installed=new Set(tracks.map(t=>t.setId).filter(Boolean))
+    all=[...all.filter(t=>t.source==='превью'&&!installed.has(t.setId)),...tracks]
     sortLibrary()
     const byPath=new Map(all.map(t=>[t.audio,t]))
-    const resolvePool=tournaments.index()
-    const refreshed=t=>t.pool?resolvePool(t.pool):byPath.get(t.audio)
+    const resolve=music.index(all)
+    const refreshed=t=>{
+      const found=t.ref?resolve(t.ref):byPath.get(t.audio)||alias.get(t.audio)||resolve(music.ref(t))
+      if(!found)return
+      if(t.pool)found.pool=t.pool
+      if(t.playlist)found.playlist=t.playlist
+      return found
+    }
     queue=fullQueue?all:queue.map(refreshed).filter(Boolean)
     if(!queue.length)queue=all
     historyStack=historyStack.map(refreshed).filter(Boolean)
-    if(current && !current.pool && !byPath.has(current.audio)){
+    const replacement=current&&refreshed(current)
+    if(current&&!replacement){
       audio.pause()
       current=null
       audio.removeAttribute('src')
@@ -198,18 +222,19 @@ async function load(action){
     }
     render(loaded)
     if(!current)select(all.find(t=>t.audio===localStorage.last)||all.find(t=>t.cover)||all[0])
-    else if(current.pool && current.audio!==refreshed(current).audio){
-      const replacement=refreshed(current)
-      if(fav.delete(current.audio)){
-        fav.add(replacement.audio)
-        localStorage.favorites=JSON.stringify([...fav])
-      }
-      select(replacement,!audio.paused && replacement.source!=='превью')
+    else if(current.audio!==replacement.audio){
+      if(current.source!=='превью'&&replacement.source!=='превью'&&music.key(current)===music.key(replacement)){
+        // Keep playing the current audio buffer when lazer imports the same song.
+        current=replacement
+        localStorage.last=current.audio
+        caption()
+        update()
+      }else select(replacement,!audio.paused&&replacement.source!=='превью')
     }
     else{
-      if(!current.pool)current=byPath.get(current.audio)
+      current=replacement
       caption()
-      publish()
+      update()
     }
     if(loaded && incoming.length && automatic && innerWidth>600){
       toast(tr('Новых треков в библиотеке')+' · '+incoming.length)
@@ -228,13 +253,21 @@ $('refresh').onclick=()=>load()
 $('settings').onclick=()=>$('folders').showModal()
 $('add').onclick=()=>load('add')
 $('online').onclick=()=>$('web').showModal()
-document.querySelector('form').onsubmit=async e=>{
+document.querySelector('#web form').onsubmit=async e=>{
   e.preventDefault()
   const id=$('url').value.trim().match(/^(?:https?:\/\/osu\.ppy\.sh\/(?:beatmapsets|s)\/)?(\d{1,10})(?:[/?#].*)?$/i)?.[1]
   $('message').textContent=tr('Ищем превью…')
   try{
     const t=id && await player.preview(id)
     if(!t)throw Error()
+    const existing=all.find(x=>x.setId===t.setId&&x.source!=='превью')
+    if(existing){
+      $('web').close()
+      $('message').textContent=''
+      queue=[existing]
+      historyStack=[]
+      return select(existing,true)
+    }
     t.added=Date.now()
     all=[t,...all.filter(x=>x.audio!==t.audio)]
     $('query').value=''
@@ -253,7 +286,9 @@ function caption(){
   themes.setTrack(current)
 }
 function select(t,play=false){
+  account.tick()
   current=t
+  account.reset()
   caption()
   if(t){
     if(t.source!=='превью')localStorage.last=t.audio
@@ -266,10 +301,10 @@ function select(t,play=false){
 function update(){
   document.body.classList.toggle('playing',!audio.paused)
   $('play').innerHTML=icon(audio.paused?'play':'pause')
-  $('like').classList.toggle('active',fav.has(current?.audio))
+  $('like').classList.toggle('active',fav.has(music.key(current)))
   for(const row of rows.children){
     row.classList.toggle('selected',row.track.audio===current?.audio)
-    if(!row.track.pool)row.lastChild.classList.toggle('active',fav.has(row.track.audio))
+    if(!row.track.pool)row.querySelector('.heart').classList.toggle('active',fav.has(music.key(row.track)))
   }
   publish()
 }
@@ -302,7 +337,7 @@ $('like').onclick=()=>favorite(current)
 $('shuffle').onclick=()=>$('shuffle').classList.toggle('active')
 $('repeat').onclick=()=>audio.loop=$('repeat').classList.toggle('active')
 audio.onplay=audio.onpause=update
-audio.onended=()=>{if(current?.pool||current?.source!=='превью')step(1)}
+audio.onended=()=>{if(current?.ref||current?.source!=='превью')step(1)}
 audio.onerror=()=>{if(current)toast(tr('Файл недоступен или формат не поддерживается'))}
 function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function paint(el){el.style.setProperty('--progress',el.value/el.max*100+'%')}
@@ -370,6 +405,8 @@ document.onkeydown=e=>{
     $('play').click()
   }
 }
+shelf.init()
+account.init()
 setSpeed(speed)
 // Show the last local snapshot first, then reconcile in the background.
 load('cache').then(()=>load())

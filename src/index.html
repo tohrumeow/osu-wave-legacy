@@ -1,16 +1,20 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' file:; img-src file: data: https://assets.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' file:; img-src file: data: https://assets.ppy.sh https://a.ppy.sh; media-src file: https://b.ppy.sh; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
   <title>osu!wave</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shelf.css">
   <script defer src="i18n.js"></script>
   <script defer src="shortcuts.js"></script>
   <script defer src="icons.js"></script>
   <script defer src="themes.js"></script>
   <script defer src="surface.js"></script>
   <script defer src="nightcore.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="account.js"></script>
+  <script defer src="shelf.js"></script>
   <script defer src="tournaments.js"></script>
   <script defer src="ui.js"></script>
   <script defer src="settings.js"></script>
@@ -52,6 +56,7 @@
         <h1 id="title">osu!wave</h1>
         <div id="artist">Выберите трек</div>
       </div>
+      <button id="saveTrack" data-icon="addTrack" title="В плейлист"></button>
       <button id="like" data-icon="heart" title="В любимые"></button>
     </div>
     <div class="time">
@@ -80,30 +85,66 @@
     <button id="miniSpeed" title="Переключить скорость">1×</button>
   </aside>
   <section>
-    <div class="line"><h2 id="libraryTitle">Библиотека</h2>
-      <select id="year" aria-label="Год турнира" hidden></select><span id="count"></span>
+    <nav>
+      <button class="active" data-page="Все" data-icon="library">Библиотека</button>
+      <button data-page="playlists" data-icon="playlists">Плейлисты</button>
+      <button data-page="owc" data-icon="cup">OWC</button>
+      <button data-page="profile" data-icon="user">Профиль</button>
+    </nav>
+    <div class="line">
+      <button id="back" data-icon="back" title="Назад" hidden></button>
+      <h2 id="libraryTitle">Библиотека</h2><span id="count"></span>
+      <button id="playList" data-icon="play" title="Играть" hidden></button>
+      <button id="addSongs" data-icon="plus" title="Добавить треки" hidden></button>
+      <button id="localOnly" data-icon="check" title="Только полные треки" aria-pressed="false" hidden>На диске</button>
+      <button id="editList" data-icon="edit" title="Изменить плейлист" hidden></button>
       <button id="sort" data-icon="sort" title="Сменить сортировку"><span></span></button>
       <button id="importMap" data-icon="import" title="Импорт карты">.osz</button>
       <button id="downloads" data-icon="folder" title="Открыть загрузки" hidden></button>
       <button id="refresh" title="Обновить вручную" data-icon="refresh"></button>
     </div>
     <label class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Трек, исполнитель или маппер" aria-label="Поиск"></label>
-    <nav>
+    <div id="sources">
       <button class="active" data-filter="Все">Все</button>
       <button data-filter="stable">stable</button>
       <button data-filter="lazer">lazer</button>
       <button data-filter="fav" data-icon="heart">Любимые</button>
-      <button data-filter="owc" data-icon="cup">OWC</button>
-      <button data-filter="custom" title="Оригинальные треки, написанные для OWC">Custom Songs</button>
-    </nav>
+    </div>
     <div id="pool" hidden>
       <select id="stage" aria-label="Этап"></select>
       <select id="mod" aria-label="Мод"></select>
       <button id="onDisk" data-icon="check" title="Только полные треки" aria-pressed="false">На диске</button>
     </div>
+    <div id="landing" hidden></div>
     <div id="list"><p>Читаем карты…</p></div>
   </section>
 </main>
+<dialog id="pickSongs">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>Добавить треки</h2>
+  <label class="search"><span data-icon="search"></span><input id="findSong" type="search" placeholder="Трек, исполнитель или маппер" aria-label="Поиск"></label>
+  <div id="matches"></div>
+</dialog>
+<dialog id="chooseList">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>В плейлист</h2>
+  <p id="songLabel"></p>
+  <div id="myLists"></div>
+  <button id="newList" data-icon="plus">Создать плейлист</button>
+</dialog>
+<dialog id="nameList">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2 id="listHeading"></h2>
+  <form><input id="listName" placeholder="Название плейлиста" aria-label="Название плейлиста" required maxlength="54"><button class="pink">Сохранить</button></form>
+  <button id="deleteList">Удалить плейлист</button>
+</dialog>
+<dialog id="connect">
+  <button class="exit" data-icon="close" title="Закрыть"></button>
+  <h2>Подключить osu!</h2>
+  <p>Укажите публичный профиль. Избранное и часто играемые карты появятся в плеере. Пароль не нужен.</p>
+  <form><input id="username" required maxlength="200" placeholder="Ник, ID или ссылка" aria-label="Ник, ID или ссылка"><button class="pink">Подключить</button></form>
+  <p id="linkStatus" role="status"></p>
+</dialog>
 <dialog id="preferences">
   <button class="exit" data-icon="close" title="Закрыть"></button>
   <h2>Настройки</h2>

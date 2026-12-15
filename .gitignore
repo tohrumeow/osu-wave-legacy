@@ -4,6 +4,7 @@ dist/
 *.realm*
 inspect.cjs
 *.png
+!/src/assets/owc/*.png
 *.log
 *.tmp
 *.exe

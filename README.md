@@ -6,7 +6,7 @@
 
 1. Скачайте `osu-wave.exe` по ссылке выше или откройте [последний выпуск](https://github.com/tohrumeow/beatloop/releases/latest) и выберите этот файл в разделе Assets.
 2. Запустите EXE двойным щелчком. Установка и отдельная папка рядом с файлом не нужны. Сборка без цифровой подписи.
-3. Выберите трек. Если список пуст, нажмите «Папки» и укажите папку с картами osu!.
+3. Интерфейс по умолчанию на английском. Для смены языка нажмите значок с ползунками рядом с Themes и выберите Русский. Если библиотека пуста, нажмите Folders и укажите папку с картами osu!.
 
 Музыка и карты в комплект не входят. При первом запуске каждой версии плеер распаковывает компоненты в `%LOCALAPPDATA%\Beatloop\releases`. При следующих запусках распаковка не нужна.
 
@@ -23,9 +23,19 @@
 - «Превью» принимает номер набора или ссылку вида https://osu.ppy.sh/beatmapsets/41823. Воспроизводится только доступный публичный фрагмент. Для полной версии нужна локальная карта. Список превью действует до закрытия приложения.
 - Список отсортирован от новых треков к старым. Для stable берётся дата создания папки карты, для lazer — дата импорта. Кнопка «Сначала новые» переключает сортировку по названию.
 
-## OWC и Custom Songs
+## Профиль и плейлисты
 
-На вкладке **OWC** выберите турнир от OWC #1 до OWC 2026. Можно отфильтровать список по этапу и слоту (NM, HD, HR, DT, FM или TB). **Custom Songs** объединяет оригинальные песни, написанные для OWC. Фильтр DT выбирает карты турнирного пула. Скорость воспроизведения меняется отдельно.
+**Profile → Link osu! profile** подключает публичный профиль по нику, номеру или ссылке на osu!. Вводить пароль или предоставлять доступ к аккаунту не нужно. Плеер читает общедоступные подборки с сайта, ничего не меняет в аккаунте и не подтверждает личность владельца. Подключать профиль необязательно.
+
+- **osu! favorites** показывает до 1 000 избранных наборов. **Most played in osu!** загружает 100 самых играемых сложностей и суммирует их по наборам. Число рядом с исполнителем обозначает количество игр.
+- Данные сохраняются на компьютере. Обновить их можно стрелкой в профиле. При запуске плеер обновляет копию старше суток. При ошибке подключения предыдущая копия сохраняется. Кнопка разорванной цепочки отвязывает профиль и удаляет сохранённые подборки. Личные плейлисты, сердечки и история прослушивания остаются на устройстве.
+- Статистика плеера работает с первого прослушивания и без подключения профиля. Учитывается время звучания полных треков без пауз и перемоток. Прослушивание засчитывается через 30 секунд или половину короткой записи. В профиле видны активность за семь дней, самые частые треки, исполнитель, режим скорости и лидер среди любимых.
+- В **Playlists** нажмите **New playlist**. Кнопка «+» внутри плейлиста открывает поиск по библиотеке. Значок списка с плюсом рядом с песней добавляет её в существующий или новый плейлист. Карандаш позволяет переименовать или удалить список. Удаление песни из плейлиста не затрагивает файлы.
+- Фильтр **Offline** оставляет только полные записи. Если скачанную через плеер карту импортировать в lazer, библиотека покажет одну запись. Сердечко и плейлисты сохраняются, исходные файлы остаются на диске.
+
+## OWC
+
+На вкладке **OWC** откройте одну из 17 обложек от OWC #1 до OWC 2026. Каждый год доступен как отдельный плейлист. Можно отфильтровать список по этапу и слоту (NM, HD, HR, DT, FM или TB). Фильтр DT выбирает карты турнирного пула. Скорость воспроизведения меняется отдельно.
 
 Если карта есть в stable, lazer или загрузках плеера, звучит полный трек. «На диске» оставляет в списке только такие записи. Для остальных карт по нажатию доступно официальное короткое превью, если оно опубликовано. При просмотре списка плеер запрашивает недостающие обложки с серверов osu!.
 
@@ -81,7 +91,11 @@
 
 Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe). The unsigned app extracts components only once per build to %LOCALAPPDATA%\\Beatloop\\releases and loads a local library cache on subsequent launches. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×), DT (1.5×) or NC (1.5× with raised pitch and optional synchronized drums). Open settings with the sliders icon and select English, Русский or 日本語. Use Shortcuts to change bindings or disable global shortcuts. Ctrl + Alt + 1, 2, 3 or 4 sets HT, normal speed, DT or NC. Ctrl + Alt + M toggles the floating mini player. Ctrl + Alt + B toggles the taskbar capsule. Ctrl + Alt + L returns to your library.
 
-Browse OWC by year, round and mod. Custom Songs lists original OWC commissions. Local maps play in full. Other maps play short previews when available. Click the download arrow to fetch a single map from an official tournament pack (2023–2026), or open the map on osu! and import a downloaded .osz file. The player keeps its own copies in `%APPDATA%\beatloop\OWC`.
+**Profile → Link osu! profile** accepts a public profile URL, name or ID. No login is required. Public favorites and the 100 most played difficulties grouped by set are cached on this device. Refresh manually or on startup after 24 hours. Unlinking removes the imported lists. Your listening history, local favorites and playlists stay on this computer. The public website may change or temporarily limit requests.
+
+Create a playlist in **Playlists**, use **+** to find songs, or use the list icon on any track. **Profile** also shows listening time, weekly activity and your top tracks. A play counts after 30 seconds or half of a short song. Previews do not count.
+
+Browse OWC by year, round and mod. Each edition has its own cover and playlist. Local maps play in full. Other maps play short previews when available. Click the download arrow to fetch a single map from an official tournament pack (2023–2026), or open the map on osu! and import a downloaded .osz file. The player keeps its own copies in `%APPDATA%\beatloop\OWC`.
 
 ## Исходный код
 
@@ -94,7 +108,7 @@ Browse OWC by year, round and mod. Custom Songs lists original OWC commissions. 
 
 ### Источники данных
 
-[Каталог](src/owc.json) создан из таблиц [osu! World Cup](https://osu.ppy.sh/wiki/en/Tournaments/OWC) и [Bespoke music](https://osu.ppy.sh/wiki/en/Community/Bespoke_music). Авторы — участники [osu! wiki](https://github.com/ppy/osu-wiki), лицензия [CC BY-NC 4.0](https://github.com/ppy/osu-wiki/blob/master/LICENCE.md). Данные преобразованы в JSON, объединены по ID, дополнены номерами слотов и метками оригинальных песен. Команда `npm run sync:owc` заново собирает каталог из исходных таблиц. Музыка и обложки в репозитории отсутствуют.
+[Каталог](src/owc.json) создан из таблиц [osu! World Cup](https://osu.ppy.sh/wiki/en/Tournaments/OWC) и [Bespoke music](https://osu.ppy.sh/wiki/en/Community/Bespoke_music). Авторы — участники [osu! wiki](https://github.com/ppy/osu-wiki), лицензия [CC BY-NC 4.0](https://github.com/ppy/osu-wiki/blob/master/LICENCE.md). Данные преобразованы в JSON, объединены по ID, дополнены номерами слотов и метками оригинальных песен. Команда `npm run sync:owc` заново собирает каталог из исходных таблиц. [Обложки OWC](src/assets/owc) включены без изменения изображения, файлы названы по годам. Источники — [страницы OWC в osu! wiki](https://github.com/ppy/osu-wiki/tree/master/wiki/Tournaments/OWC) и общие баннеры [2020](https://github.com/ppy/osu-wiki/blob/master/wiki/shared/news/banners/OWC_2020_banner.jpg) и [2021](https://github.com/ppy/osu-wiki/blob/master/wiki/shared/news/2021-09-16-osu-world-cup-2021-registrations-now-open/owc-2021-banner.jpg). Права на оформление принадлежат авторам osu! World Cup. Музыка и обложки самих карт в комплект не входят.
 
 ## Сборка
 

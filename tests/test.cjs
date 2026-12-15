@@ -247,3 +247,62 @@ test('stable exposes the identifiers used for matching tournament tracks',t=>{
   assert.equal(tracks[0].mapId,456)
   assert.equal(tracks[0].setId,123)
 })
+const music=require('../src/music.js')
+const profile=require('../src/profile.cjs')
+test('player copy hands off to lazer with a stable favorites and playlist key',()=>{
+  const song={setId:2662195,mapId:6030521,title:'The World Stands Frozen',artist:'UNDEAD CORPORATION'}
+  const copy={...song,audio:'file:///wave.mp3',source:'osu!wave'}
+  const game={...song,audio:'file:///lazer',source:'lazer'}
+  const other={...song,setId:1,audio:'file:///other',source:'stable'}
+  const {unique,alias}=music.dedupe([copy,game,other])
+  assert.deepEqual(unique,[game,other])
+  assert.equal(alias.get(copy.audio),game)
+  assert.equal(music.key(copy),music.key(game))
+  const stored=music.ref(copy)
+  assert.equal(music.index(unique)(stored).audio,game.audio)
+  assert.equal(music.index([copy])(stored).audio,copy.audio)
+  assert.equal(music.index([])(stored).source,'превью')
+  assert.deepEqual(music.dedupe([copy,other]).unique,[copy,other])
+  const differentAudio={...game,title:'Different track',mapId:53}
+  assert.equal(music.dedupe([copy,differentAudio]).unique.length,2)
+})
+test('public profile lookup accepts links, names and IDs, with a fixed origin for media',()=>{
+  assert.equal(profile.userKey('https://osu.ppy.sh/users/123/osu?x=3'),'123')
+  assert.equal(profile.userKey('  two words  '),'two%20words')
+  assert.equal(profile.userKey('[example]'),'%5Bexample%5D')
+  assert.throws(()=>profile.userKey('https://example.com/users/2'))
+  assert.throws(()=>profile.userKey('..'))
+  const data={user:{id:123,username:'Test',avatar_url:'https://example.com',cover_url:'http://localhost'}}
+  const html='<div data-initial-data="'+JSON.stringify(data).replaceAll('"','&quot;')+'"></div>'
+  assert.deepEqual(profile.info(html),{id:123,username:'Test',avatar:'https://a.ppy.sh/123',banner:null})
+  assert.throws(()=>profile.info(''))
+})
+test('profile combines difficulties by song and sorts by total plays',()=>{
+  const setA={title:'One',id:10},setB={title:'Two',id:20}
+  assert.equal(profile.simplify([setA,setB,setB],false).length,2)
+  const played=profile.simplify([{beatmapset:setB,count:6},{beatmapset:setA,count:5},
+    {beatmapset:setA,count:4},{beatmapset:null,count:44}],true)
+  assert.deepEqual(played.map(t=>[t.setId,t.count]),[[10,9],[20,6]])
+})
+test('listening time uses real elapsed seconds, ignores seeks, pauses and previews, counts once',()=>{
+  const state={now:0,position:0,seconds:0,counted:false}
+  assert.equal(music.sample(state,30,100,1,100),undefined)
+  assert.equal(music.sample(state,30,1500,1,100),undefined)
+  assert.deepEqual(music.sample(state,45,11500,1.5,120),{seconds:10,played:false})
+  assert.deepEqual(music.sample(state,75,31500,1.5,120),{seconds:20,played:true})
+  assert.deepEqual(music.sample(state,78,33500,1.5,120),{seconds:2,played:false})
+  const stats={tracks:{},days:{},modes:{}},song={setId:1,title:'a',source:'lazer'}
+  music.record(stats,{...song,source:'превью'},8,true,'dt')
+  assert.equal(Object.keys(stats.tracks).length,0)
+  music.record(stats,song,30,true,'dt',new Date(2026,0,9))
+  music.record(stats,song,5,false,'nc',new Date(2026,0,10))
+  assert.equal(stats.tracks['set:1'].time,35)
+  assert.equal(stats.tracks['set:1'].plays,1)
+  assert.equal(stats.days['2026-1-9'],30)
+  assert.equal(stats.modes.nc,5)
+})
+test('every OWC edition has local artwork',()=>{
+  const covers=fs.readdirSync(path.join(__dirname,'../src/assets/owc'))
+  for(const year of new Set(require('../src/owc.json').rows.map(t=>t.year)))
+    assert.equal(covers.filter(name=>name.startsWith(year+'.')).length,1)
+})

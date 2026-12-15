@@ -52,6 +52,14 @@ ipcMain.handle('setup',(_,lang,bindings)=>{
   return failed
 })
 let working=false
+let syncing=false
+ipcMain.handle('profile',async(event,key)=>{
+  if(event.sender!==win.webContents||syncing||typeof key!=='string'||key.length>200)return
+  syncing=true
+  try{return await require('./profile.cjs').connect(key)}
+  catch{return null}
+  finally{syncing=false}
+})
 ipcMain.handle('catalogue',()=>{
   const {rows,packs}=require('./owc.json')
   return rows.map(t=>({...t,downloadable:!!packs[t.year+' '+t.stage]}))
@@ -59,6 +67,8 @@ ipcMain.handle('catalogue',()=>{
 ipcMain.handle('map',async(_,action,id)=>{
   const {rows,packs}=require('./owc.json')
   const t=rows.find(row=>row.mapId===id)
+  if(action==='set'&&Number.isSafeInteger(id)&&id>0)
+    return shell.openExternal('https://osu.ppy.sh/beatmapsets/'+id)
   if(action==='site' && t){
     await shell.openExternal('https://osu.ppy.sh/beatmapsets/'+t.setId+'#osu/'+t.mapId)
     return true
@@ -246,7 +256,7 @@ ipcMain.handle('preview',async(_,id)=>{
     if(!body.includes('"preview_url"'))continue
     const data=JSON.parse(body)
     if(data.id===Number(id) && data.preview_url)return {
-      artist:data.artist,title:data.title,mapper:data.creator,source:'превью',
+      artist:data.artist,title:data.title,mapper:data.creator,setId:Number(id),source:'превью',
       audio:'https://b.ppy.sh/preview/'+id+'.mp3',
       cover:'https://assets.ppy.sh/beatmaps/'+id+'/covers/cover.jpg'
     }

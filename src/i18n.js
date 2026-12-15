@@ -31,7 +31,43 @@ Nightcore · ×1,5 с повышением тона|Nightcore · ×1.5 with high
 Громкость|Volume|音量
 Переключить скорость|Change speed|速度を変更
 Год турнира|Tournament year|大会年
-Оригинальные треки, написанные для OWC|Original songs written for OWC|OWCのために書き下ろされた楽曲
+Профиль|Profile|プロフィール
+Плейлисты|Playlists|プレイリスト
+В плейлист|Add to playlist|プレイリストに追加
+Создать плейлист|New playlist|新規作成
+Изменить плейлист|Edit playlist|プレイリストの編集
+Название плейлиста|Playlist name|プレイリスト名
+Добавлено в плейлист|Added to playlist|プレイリストに追加しました
+Убрать из плейлиста|Remove from playlist|プレイリストから削除
+Удалить плейлист|Delete playlist|プレイリストを削除
+Удалить навсегда?|Delete permanently?|本当に削除しますか？
+Введите другое название|Choose another name|別の名前を入力してください
+Нажмите на значок рядом с треком, чтобы добавить его в плейлист.|Use the playlist icon beside a track to add it here.|曲の横のアイコンからプレイリストに追加できます。
+Добавьте треки из библиотеки|Add tracks from your library|ライブラリから曲を追加してください
+Добавить треки|Add tracks|曲を追加
+Мой профиль|My profile|マイプロフィール
+Подключить osu!|Link osu! profile|osu! と連携
+Укажите публичный профиль. Избранное и часто играемые карты появятся в плеере. Пароль не нужен.|Enter a public osu! profile to sync favorites and most played maps. No password needed.|公開プロフィールからお気に入りとよく遊ぶマップを取得します。パスワードは不要です。
+Ник, ID или ссылка|Username, ID or profile URL|ユーザー名、ID、URL
+Подключить|Link|連携
+Синхронизация…|Syncing…|同期中…
+Профиль обновлён|Profile synced|同期しました
+Проверьте ник и соединение. Профиль не удалось загрузить.|Could not load profile. Check the name and your connection.|読み込めません。ユーザー名と接続を確認してください。
+Обновлено|Synced|最終同期
+Обновить профиль|Refresh profile|再同期
+Отключить профиль|Unlink profile|連携を解除
+Избранное osu!|osu! favorites|osu! お気に入り
+Часто играемые|Most played in osu!|よく遊ぶマップ
+Время прослушивания|Listening time|再生時間
+Прослушивания|Plays|再生回数
+Треки|Tracks|曲数
+За 7 дней|Last 7 days|過去7日間
+Исполнитель|Top artist|トップアーティスト
+Любимый режим|Top speed|よく使う速度
+В топе любимых|Most played favorite|お気に入りのトップ
+Чаще всего слушаю|Top tracks|よく聴く曲
+Включите полный трек. Здесь появится ваша история прослушивания.|Play a full track to start your listening history.|フル音源を再生すると履歴が表示されます。
+Прослушивание засчитывается через 30 секунд или половину короткого трека. Превью не учитываются.|Plays count after 30 seconds or half a short song. Previews are excluded.|30秒または短い曲の半分で1回として記録します。試聴は含まれません。
 Half Time · ×0,75|Half Time · ×0.75|Half Time · 0.75倍速
 Double Time · ×1,5|Double Time · ×1.5|Double Time · 1.5倍速
 HT   ×0,75|HT   ×0.75|HT   0.75倍速
@@ -184,7 +220,6 @@ if(typeof document!=='undefined'){
       })
     }
   }
-  const preferred=navigator.language.slice(0,2)
-  setLanguage(localStorage.lang||(localStorage.length?'ru':preferred==='ja'||preferred==='ru'?preferred:'en'))
+  setLanguage(localStorage.lang||'en')
 }
 if(typeof module!=='undefined')module.exports={tr,setLanguage,language}

@@ -365,7 +365,7 @@ select{height:34px;padding:0 6px;background:var(--base);cursor:var(--aim)}
 #keyList button:is(:hover,.recording){color:var(--pink);background:#ff80ab14}
 #keyList button.failed{color:#ff826a}
 #resetKeys{color:var(--pink);margin-top:10px;padding-left:0}
-#year{font:740 23px Manrope,'Segoe UI',sans-serif;letter-spacing:-.7px;border:none;padding:0 3px 0 0;background:transparent;color:inherit;max-width:49%}
+
 option{background:#24232a;color:#eee}
 #importMap{gap:4px;font-size:12px;padding:0 4px}
 #importMap svg,#downloads svg{width:16px}
@@ -405,9 +405,9 @@ nav button{white-space:nowrap;gap:5px}
   header #online,header #settings,header #themes{font-size:0;gap:0}
   .system button{width:32px;min-width:32px}
   header button{padding:0 6px}
-  #year{font-size:20px}
+
   nav button{font-size:12px}
-  nav [data-filter=fav]{font-size:0;gap:0;min-width:23px}
+
   .poolRow{gap:6px}
   .poolRow .thumb{width:37px;height:37px}
   .poolRow .origin{font-size:10px}
