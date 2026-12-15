@@ -41,7 +41,7 @@ async function request(path){
   let url=new URL(origin+'/users/'+path)
   for(let n=0;n<3;n++){
     if(url.origin!==origin||!url.pathname.startsWith('/users/'))break
-    const res=await fetch(url,{headers:{'User-Agent':'osu!wave/0.9 (https://github.com/tohrumeow/beatloop)'},
+    const res=await fetch(url,{headers:{'User-Agent':'osu!wave/0.9 (https://github.com/tohrumeow/osu-wave)'},
       signal:AbortSignal.timeout(15000),redirect:'manual'})
     if(res.ok)return res
     await res.body?.cancel()

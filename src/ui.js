@@ -282,7 +282,14 @@ document.querySelector('#web form').onsubmit=async e=>{
 function caption(){
   visuals.track(current)
   nightcore.track(current?.map)
-  $('idleTitle').textContent=$('title').textContent=$('title').title=current?.title||'osu!wave'
+  $('title').textContent=$('title').title=current?.title||'osu!wave'
+  for(const label of document.querySelectorAll('.miniLabel')){
+    label.firstElementChild.textContent=$('title').textContent
+    label.lastElementChild.textContent=current?.artist||''
+  }
+  const sample=$('miniSample').firstElementChild
+  if(current?.cover)sample.src=current.cover
+  else sample.removeAttribute('src')
   $('artist').textContent=$('artist').title=current?.artist||tr('Выберите трек')
   themes.setTrack(current)
 }

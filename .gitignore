@@ -13,3 +13,4 @@ inspect.cjs
 .playwright-mcp/
 /Плеер/
 /Архив/
+!/docs/*.png

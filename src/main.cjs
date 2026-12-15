@@ -129,18 +129,23 @@ function logo(){
   return nativeImage.createFromPath(fs.existsSync(file)?file:join(__dirname,'..','dist','wave.png'))
 }
 // The draggable area of the mini window does not receive DOM mouse events.
-let hoverTimer
+let hoverTimer,miniDelay=1600
+ipcMain.on('mini-delay',(event,ms)=>{
+  if(!trusted(event)||!Number.isInteger(ms)||ms< -1||ms>10000)return
+  miniDelay=ms
+  if(view==='mini')watchMini()
+})
 function watchMini(){
   clearInterval(hoverTimer)
   send('miniIdle',false)
-  if(view!=='mini'||!win.isVisible()||win.isMinimized())return
+  if(miniDelay<0||view!=='mini'||!win.isVisible()||win.isMinimized())return
   let outside=Date.now(),idle=false
   hoverTimer=setInterval(()=>{
     if(win.isDestroyed())return clearInterval(hoverTimer)
     const p=screen.getCursorScreenPoint(),b=win.getBounds()
     const over=p.x>=b.x&&p.x<b.x+b.width&&p.y>=b.y&&p.y<b.y+b.height
     if(over)outside=Date.now()
-    const next=!over&&Date.now()-outside>=1600
+    const next=!over&&Date.now()-outside>=miniDelay
     if(idle!==next){idle=next;send('miniIdle',idle)}
   },75)
 }

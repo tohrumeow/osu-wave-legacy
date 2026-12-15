@@ -41,22 +41,53 @@
     setLanguage(localStorage.lang)
     account.updateMenu()
     themes.translate()
+    updateMini()
     tournaments.options()
     sortLibrary()
     caption()
     render(true)
     apply()
   }
-  function tab(keys){
-    $('keyTab').classList.toggle('active',keys)
-    $('lookTab').classList.toggle('active',!keys)
-    $('keyPane').hidden=!keys
-    $('lookPane').hidden=keys
+  const initial={auto:true,delay:1.6,text:true,position:'bottom-center',opacity:80}
+  let mini={...initial}
+  try{Object.assign(mini,JSON.parse(localStorage.miniDisplay||'{}'))}catch{}
+  function updateMini(){
+    $('miniAuto').checked=mini.auto
+    $('miniText').checked=mini.text
+    $('miniDelay').value=mini.delay
+    $('miniOpacity').value=mini.opacity
+    $('miniPosition').value=mini.position
+    $('miniDelay').disabled=!mini.auto
+    $('miniText').disabled=!mini.auto
+    $('miniOpacity').disabled=$('miniPosition').disabled=!mini.auto||!mini.text
+    $('delayValue').textContent=new Intl.NumberFormat(language(),{style:'unit',unit:'second',unitDisplay:'short',maximumFractionDigits:1}).format(mini.delay)
+    $('opacityValue').textContent=mini.opacity+'%'
+    $('miniDelay').style.setProperty('--progress',mini.delay*10+'%')
+    $('miniOpacity').style.setProperty('--progress',mini.opacity+'%')
+    document.documentElement.style.setProperty('--mini-opacity',mini.auto&&mini.text?mini.opacity/100:0)
+    document.documentElement.dataset.caption=mini.position
+    player.miniDelay(mini.auto?Math.round(mini.delay*1000):-1)
+    localStorage.miniDisplay=JSON.stringify(mini)
+  }
+  for(const field of Object.keys(initial)){
+    const input=$('mini'+field[0].toUpperCase()+field.slice(1))
+    input.oninput=()=>{
+      mini[field]=input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value
+      updateMini()
+    }
+  }
+  $('miniDefaults').onclick=()=>{mini={...initial};updateMini()}
+  updateMini()
+  const panes=['look','mini','key']
+  function tab(name){
+    for(const id of panes){
+      $(id+'Tab').classList.toggle('active',name===id)
+      $(id+'Pane').hidden=name!==id
+    }
     if(editing){editing=null;apply()}
   }
-  $('lookTab').onclick=()=>tab(false)
-  $('keyTab').onclick=()=>tab(true)
-  $('preferences').onclose=()=>tab(false)
+  for(const name of panes)$(name+'Tab').onclick=()=>tab(name)
+  $('preferences').onclose=()=>tab('look')
   $('global').oninput=()=>{editing=null;apply()}
   $('resetKeys').onclick=()=>{editing=null;bindings={...shortcuts.defaults};apply()}
   window.addEventListener('keydown',event=>{

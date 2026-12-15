@@ -7,6 +7,17 @@ const translations=new Map(`Неофициальный плеер для osu!|Un
 Темы мини-плеера|Mini player themes|ミニプレイヤーのテーマ
 Темы|Themes|テーマ
 Открыть мини-плеер поверх окон|Float a mini player above other windows|ミニプレイヤーを最前面に表示
+Скрывать кнопки|Auto-hide controls|操作ボタンを自動で隠す
+Задержка|Hide after|非表示まで
+Название и исполнитель|Title and artist|曲名とアーティスト
+Положение|Position|表示位置
+Снизу по центру|Bottom center|下中央
+Снизу слева|Bottom left|左下
+Снизу справа|Bottom right|右下
+Сверху по центру|Top center|上中央
+Сверху слева|Top left|左上
+Сверху справа|Top right|右上
+Непрозрачность|Opacity|不透明度
 Мини-плеер|Mini player|ミニプレイヤー
 Показать на панели задач|Show on taskbar|タスクバーに表示
 Капсула|Capsule|カプセル

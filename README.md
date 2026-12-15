@@ -1,174 +1,86 @@
 ![osu!wave · Music from your osu! beatmaps · Created by tohrumeow](docs/banner.svg)
 
-**[Скачать для Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe)**　·　[Все версии](https://github.com/tohrumeow/beatloop/releases)　·　[English](#english)　·　[Автор — tohrumeow](https://osu.ppy.sh/users/12764986)
+**English** · [Русский](README.ru.md)　 |　 **[Download for Windows x64](https://github.com/tohrumeow/osu-wave/releases/latest/download/osu-wave.exe)** · [All releases](https://github.com/tohrumeow/osu-wave/releases) · [By tohrumeow](https://osu.ppy.sh/users/12764986)
 
-**osu!wave** собирает музыку из osu!stable и osu!lazer в одну библиотеку. Слушайте полные треки из скачанных карт, собирайте плейлисты и смотрите сториборды без запуска игры. Вход в аккаунт необязателен.
+**osu!wave** plays music from your osu!stable and osu!lazer beatmaps without opening the game. Your library, playlists and listening history stay on your PC. You can listen without an account.
 
-## Первый запуск
+![The library with a local beatmap, playback controls and the top toolbar](docs/library.png)
 
-1. Скачайте **osu-wave.exe** и запустите двойным щелчком. На странице релиза файл лежит в разделе **Assets**. Устанавливать Node.js или скачивать исходники для прослушивания не нужно.
-2. Дождитесь поиска карт. Если список пуст, нажмите **Folders** и выберите папку из таблицы ниже. Отдельную карту можно открыть кнопкой **.osz**.
-3. Найдите песню по названию, исполнителю или мапперу и нажмите на строку. **Пробел** ставит трек на паузу. Щелчок по звуковой волне перематывает его.
-4. Чтобы включить русский язык, нажмите значок с ползунками рядом с **Themes** и выберите **Русский**.
+## First launch
 
-| Версия игры | Какую папку выбрать |
-| --- | --- |
-| osu!stable | `Songs` или папку игры. Обычно это `%LOCALAPPDATA%\osu!\Songs` |
-| osu!lazer | Папку с `client.realm` и `files`. Обычно это `%APPDATA%\osu` |
+1. Download **osu-wave.exe** and double-click it. If you use the release page, look under **Assets**. This unsigned Windows build unpacks on first launch. You only need the EXE.
+2. Wait for the library to load. If your maps are missing, click **Folders** in the top left and select the folder below. Use **.osz** to import a single beatmap archive.
+3. Search by song, artist or mapper. Click a row to play, press **Space** to pause and click the waveform to seek.
+4. Click the **sliders icon** next to **Themes** to open Settings. Choose English, Русский or 日本語. Changes are saved automatically.
 
-При обновлении закройте старую версию через значок в трее и замените EXE. Сборка без цифровой подписи. Первый запуск каждой версии занимает больше времени из-за распаковки в `%LOCALAPPDATA%\Beatloop\releases`. Музыка и карты в комплект не входят.
-
-## Частые действия
-
-| Что хочется сделать | Где нажать |
-| --- | --- |
-| Сохранить фон карты | В большом окне нажмите на обложку → **Save original**. Выберите папку. Для онлайн-превью нужен локальный файл карты |
-| Показать сториборд | **Storyboard** над обложкой. Если в карте нет доступной сцены, переключатель скрыт |
-| Убрать кнопки с мини-плеера | Уведите мышь на 1,6 секунды. Наведите её на окно, чтобы вернуть управление |
-| Сменить фон мини-плеера | Нажмите на картинку или значок справа. Перетащите окно за верхнюю полоску |
-| Оставить музыку на панели задач | **Capsule** или **Ctrl + Alt + B**. Для скрытия основного окна выберите «Оставить только капсулу» в трее |
-| Найти турнирную карту | **OWC** → год → этап → мод. Без локальной карты доступно только опубликованное превью |
-| Создать плейлист | **Playlists** → **New playlist**. Добавляйте треки кнопкой со списком и плюсом |
-
-[Профиль](#профиль-и-плейлисты) · [Моды](#скорость) · [Горячие клавиши](#язык-и-горячие-клавиши) · [Приватность](#данные-и-подключения) · [Сборка](#сборка)
-
-## Библиотека
-
-- При первом запуске плеер проверяет `%APPDATA%\osu` и `%LOCALAPPDATA%\osu!\Songs`. Кнопка папки добавляет другие расположения. Для stable выберите Songs или корневую папку игры, для lazer — каталог с client.realm и files. Плеер следит за подключёнными папками в фоне. После импорта в osu! подождите несколько секунд. При массовом импорте обработка может занять больше времени. Нажмите `.osz`, чтобы импортировать отдельную карту прямо в плеер. Кнопка ↻ запускает полную проверку вручную.
-- Начните вводить название, исполнителя или имя маппера. Нажмите на трек, чтобы играть по текущему списку. Сердечко добавляет в любимые. Пробел переключает паузу.
-- В основном окне «Мини-плеер» открывает окно поверх остальных приложений. Перетаскивайте его за верхнюю часть окна. Кнопка списка возвращает библиотеку.
-- С началом воспроизведения у часов появляется капсула. Она остаётся доступной на паузе, в библиотеке и рядом с мини-плеером. Кнопка «Капсула» с овальным значком показывает или скрывает её независимо от основного окна. Розовый цвет показывает, что капсула включена. Чтобы оставить только её, выберите «Оставить только капсулу» в меню трея. Она располагается поверх свободного места на основной панели Windows, слева от системных значков. При скрытой панели, недостатке места или поверх полноэкранной игры капсула скрывается. При появлении панели и свободного места она возвращается.
-- Чтобы убрать капсулу, щёлкните по ней правой кнопкой и выберите «Скрыть с панели задач» или нажмите прямо по ней колёсиком. Воспроизведение продолжится. Вернуть её можно через меню значка у часов, настройку «Оформление → Плеер на панели задач» или кнопку «Капсула». Выбор сохраняется после перезапуска.
-- Нажмите на обложку в капсуле, чтобы вернуть библиотеку. Индикатор рядом открывает мини-плеер. Наведите мышь на обложку, чтобы увидеть название. Нажмите на динамик, чтобы открыть ползунок громкости. Он останется открытым до следующего нажатия на динамик, даже если увести курсор или сменить трек. Колёсико меняет громкость в обоих режимах. Правая кнопка мыши открывает меню. В узком режиме часть кнопок доступна через меню.
-- Для размещения капсулы встроенный компонент bar-metrics считывает координаты кнопок панели задач через Windows UI Automation. Он работает только в этом режиме. Плеер не меняет настройки Проводника.
-- Стрелка вниз скрывает окно в трей. Наведите мышь на значок с розовым ободком у часов для названия песни. Левый щелчок открывает мини-плеер или возвращает скрытую библиотеку, правый — меню. Windows может поместить значок в скрытые. Крестик основного окна завершает работу.
-- «Превью» принимает номер набора или ссылку вида https://osu.ppy.sh/beatmapsets/41823. Воспроизводится только доступный публичный фрагмент. Для полной версии нужна локальная карта. Список превью действует до закрытия приложения.
-- Список отсортирован от новых треков к старым. Для stable берётся дата создания папки карты, для lazer — дата импорта. Кнопка «Сначала новые» переключает сортировку по названию.
-
-## Профиль и плейлисты
-
-Кнопка **Profile** находится в верхней панели. В меню **My profile** открывается локальная статистика. В **Find a player** введите ник, ID или ссылку, например `mrekk`. Поиск работает без входа. У другого игрока видны публичные подборки. Он не становится владельцем профиля и не получает доступ к вашей истории.
-
-### Подтверждение аккаунта
-
-Выберите **Profile → Sign in with osu!**. Откроется официальный сайт https://osu.ppy.sh/ в отдельном окне. Войдите на сайте и пройдите проверку, если она появится. Плеер проверяет доступ к защищённой странице запросом HEAD, читает ID и ник текущего аккаунта из данных текущего пользователя на странице каталога карт и очищает временный сеанс. Плеер не запрашивает пароль в собственных формах. Закрытие окна отменяет вход. Регистрация приложения и отдельный сервер не нужны.
-
-Если сайт блокирует встроенное окно или изменится разметка, остаётся резервный вход через **Profile → Privacy and connections → Alternative sign-in (OAuth)**. Только для этого способа создайте личный OAuth-клиент в [настройках osu!](https://osu.ppy.sh/home/account/edit#oauth) с адресом возврата `http://127.0.0.1:42819/callback`. Никому не передавайте Client Secret.
-
-Поиск из версии 0.8 не подтверждал личность. При обновлении старая привязка снимается. Личная библиотека и статистика остаются на устройстве.
-
-### Что видно в профиле
-
-- **osu! favorites** показывает до 1 000 избранных наборов. **Most played in osu!** загружает 100 самых играемых сложностей и суммирует их по наборам. Число рядом с исполнителем обозначает количество игр.
-- Данные сохраняются на компьютере. Обновить их можно стрелкой в профиле. При запуске плеер обновляет копию старше суток. При ошибке подключения предыдущая копия сохраняется. Кнопка разорванной цепочки отвязывает профиль и удаляет сохранённые подборки. Личные плейлисты, сердечки и история прослушивания остаются на устройстве.
-- Статистика плеера работает с первого прослушивания и без подключения профиля. Учитывается время звучания полных треков без пауз и перемоток. Прослушивание засчитывается через 30 секунд или половину короткой записи. В профиле видны активность за семь дней, самые частые треки, исполнитель, режим скорости и лидер среди любимых.
-- В **Playlists** нажмите **New playlist**. Кнопка «+» внутри плейлиста открывает поиск по библиотеке. Значок списка с плюсом рядом с песней добавляет её в существующий или новый плейлист. Карандаш позволяет переименовать или удалить список. Удаление песни из плейлиста не затрагивает файлы.
-- Фильтр **Offline** оставляет только полные записи. Если скачанную через плеер карту импортировать в lazer, библиотека покажет одну запись. Сердечко и плейлисты сохраняются, исходные файлы остаются на диске.
-
-## Сториборды и видео
-
-Когда карта содержит материалы для визуализации, над обложкой появляется переключатель **Cover / Storyboard**. Нажмите на сцену для просмотра в большом окне, Esc возвращает карточку. Перемотка, пауза, HT, DT и NC привязаны к позиции аудио. В мини-плеере нажмите киноплёнку для показа сцены на фоне и значок картинки для возврата к обложке. Текущий режим сохраняется при переключении размера окна.
-
-В мини-плеере через 1,6 секунды после ухода указателя остаётся только название у нижнего края. Наведите мышь на окно, чтобы вернуть управление. Плеер показывает переключатель при наличии событий и соответствующих файлов в локальной карте, независимо от турнира или автора.
-
-Плеер читает локальные события из .osu и .osb, спрайты, покадровую анимацию, циклы, движение, масштаб, поворот, прозрачность, цвет и видео в форматах, доступных Chromium. Поддержка частичная. Игровые триггеры, слой проигрыша и звуки сториборда не проигрываются. Для карт без видео в загрузке, старых кодеков или отсутствующих ресурсов некоторые сцены могут быть неполными. Короткие онлайн-превью не содержат материалов карты. Для отмеченных автором карт показывается предупреждение о вспышках.
-
-## OWC
-
-На вкладке **OWC** откройте одну из 17 обложек от OWC #1 до OWC 2026. Каждый год доступен как отдельный плейлист. Можно отфильтровать список по этапу и слоту (NM, HD, HR, DT, FM или TB). Фильтр DT выбирает карты турнирного пула. Скорость воспроизведения меняется отдельно.
-
-Если карта есть в stable, lazer или загрузках плеера, звучит полный трек. «На диске» оставляет в списке только такие записи. Для остальных карт по нажатию доступно официальное короткое превью, если оно опубликовано. При просмотре списка плеер запрашивает недостающие обложки с серверов osu!.
-
-- Розовая стрелка скачивает выбранную карту из официального пакета OWC 2023–2026 на `packs.ppy.sh`. Весь пакет на диск не сохраняется.
-- Стрелка наружу открывает страницу карты на osu!. Если прямой загрузки нет, скачайте файл на сайте и нажмите `.osz` в плеере. Сайт может попросить войти в аккаунт.
-- Плеер сохраняет исходный архив и файлы для воспроизведения в `%APPDATA%\beatloop\OWC`. Кнопка папки рядом с `.osz` открывает загрузки. Лимит архива — 128 МиБ. Импорт в плеер не меняет папки игры.
-
-## Язык и горячие клавиши
-
-Нажмите значок с ползунками рядом с «Темы». Вверху можно выбрать **Русский**, **English** или **日本語**. На вкладке «Горячие клавиши» щёлкните по сочетанию и нажмите новое. Delete снимает назначение, Esc отменяет ввод. Если клавиши заняты другой программой, они подсвечены. Выключите «Работают в фоне», чтобы сочетания действовали только в активном окне плеера.
-
-| Клавиши по умолчанию | Действие |
-| --- | --- |
-| Ctrl + Alt + 1 / 2 / 3 / 4 | HT / 1× / DT / NC |
-| Ctrl + Alt + пробел | Воспроизведение или пауза |
-| Ctrl + Alt + ← / → | Предыдущий или следующий трек |
-| Ctrl + Alt + M | Открыть мини-плеер или вернуться к предыдущему виду |
-| Ctrl + Alt + B | Показать или скрыть капсулу |
-| Ctrl + Alt + L | Открыть библиотеку |
-
-## Скорость
-
-| Режим | Скорость | Трек длиной 3 минуты |
+| Game | Folder to select | Typical location |
 | --- | --- | --- |
-| [HT](https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier/Half_Time) | ×0,75 | 4 мин |
-| 1× | ×1 | 3 мин |
-| [DT](https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier/Double_Time) | ×1,5 | 2 мин |
-| [NC](https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier/Nightcore) | ×1,5 с повышением тона | 2 мин |
+| osu!stable | Songs or the game folder | `%LOCALAPPDATA%\osu!\Songs` |
+| osu!lazer | Folder containing both client.realm and files | `%APPDATA%\osu` |
 
-Переключайте скорость кнопками под обложкой, через меню трея или кнопкой между перемешиванием и предыдущим треком в мини-плеере. Повторное нажатие активного мода в основном окне возвращает 1×. DT и HT сохраняют высоту звука. NC ускоряет запись с повышением тона и добавляет синтезированные ударные в ритм карты. В «Оформлении» можно выключить ударные. Для превью и карт без таймингов действует только изменение скорости и тона. Время пересчитывается с учётом скорости. Режим запоминается при смене песни и после перезапуска.
+New imports appear automatically. Use the refresh arrow if a map is missing. To update the player, exit the previous version from the system tray and replace the EXE.
 
-## Оформление
+## Mini player
 
-Кнопка с ползунками рядом с «Темы» открывает настройки курсора, вращения пластинки, зернистости и пиксельного фона. Сдвиньте ползунок влево до конца, чтобы выключить соответствующий эффект. Нажмите на обложку для просмотра исходного фона карты. Кнопка «Сохранить оригинал» копирует файл с диска в выбранную папку без обрезки, изменения размера или повторного сжатия.
+Click **Mini player** or press **Ctrl + Alt + M**. Drag the top edge to move it. When a map includes a supported storyboard, click the artwork or the icon on the right to switch between the cover and the scene.
 
-Для перемотки нажмите на нужный участок звуковой волны или перетащите указатель. Волна вычисляется на компьютере. Для онлайн-превью, файлов свыше 32 МиБ, треков длиннее 20 минут и при недоступном декодере отображается обычная шкала.
-
-## Темы мини-плеера
-
-На верхней панели откройте «Темы», выберите оформление и нажмите «Применить». Есть классика, четыре сезона, Хэллоуин, Звездопад и Валентинка.
-
-Узоры располагаются по краям обложки. Меняйте цвет акцента, оттенок краёв и затемнение фона, выбирайте декор и свою картинку. «Обложка карты» возвращает фон текущего трека. Укажите название и нажмите «Сохранить», чтобы добавить вариант в список. Смена имени создаёт копию. «Применить» включает тему, при необходимости сохраняя её автоматически.
-
-Картинка остаётся на диске по исходному пути. Если переместить файл, плеер покажет обложку карты.
-
-## Данные и подключения
-
-В плеере откройте **Profile → Privacy and connections**. Разработчик не получает историю, список файлов, плейлисты или сведения о входе. У плеера нет собственного сервера, рекламных трекеров или встроенной аналитики.
-
-| Адрес | Когда используется |
+| Hover to control playback | Move away to see the title and artist |
 | --- | --- |
-| `osu.ppy.sh` | Вход на сайте или по OAuth, проверка собственного ID, поиск по нику и ID, обновление публичных списков, ссылки на карты |
-| `127.0.0.1:42819` | Только во время входа, до трёх минут. Локальный обработчик проверяет одноразовый параметр state |
-| `a.ppy.sh`, `assets.ppy.sh` | Аватары и обложки |
-| `b.ppy.sh`, `packs.ppy.sh` | Фрагменты треков и официальные пакеты карт |
+| ![Mini player with controls](docs/controls.png) | ![Mini player with a bottom-center caption](docs/idle.png) |
 
-Как и при обращении через браузер, серверы получают IP и сведения о запрошенном ресурсе. См. [политику osu!](https://osu.ppy.sh/legal/en/Privacy). При резервном входе плеер отправляет Client ID и Client Secret на официальный сервер OAuth и не записывает секрет или токены в настройки. После подтверждения ID плеер запрашивает отзыв токена. При сетевом сбое отзыв не гарантируется. Отозвать доступ вручную можно на сайте osu!. Плеер шифрует сохранённый профиль и его списки в `profile.bin` через [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage). Эта защита Windows не предназначена для изоляции программ, уже работающих под тем же пользователем.
+### Customize the overlay
 
-Выход удаляет сохранённый профиль плеера. Сеанс браузера, кэш изображений и локальные плейлисты остаются. Временные материалы сторибордов из .osz находятся в системной папке временных файлов до завершения приложения.
+Open **Settings → Mini player**. The preview shows the caption over the current cover.
 
+- **Auto-hide controls** fades the buttons after your pointer leaves. Choose 0–10 seconds in steps of 0.1 seconds, or turn it off to keep the controls visible.
+- **Title and artist** appear at the bottom center by default. Choose one of six positions and adjust opacity from 0% to 100%.
+- **For an unobstructed storyboard**, select Storyboard, leave auto-hide on and switch off Title and artist. Hover to bring the controls back.
 
-Список треков хранится в `%APPDATA%\beatloop\library-v1.json` и обновляется в фоне. Чтобы освободить место, закройте приложение и удалите папки старых версий из `%LOCALAPPDATA%\Beatloop\releases`. При удалении текущей версии EXE восстановит её при следующем запуске. Настройки остаются в профиле Windows.
-
-Плеер читает файлы .osu или временную копию [базы lazer](https://github.com/ppy/osu/wiki/User-file-storage). Если импорт не удался, закройте игру и повторите обновление. Сложности с общим аудиофайлом объединяются. Папки, любимые, темы, скорость и громкость сохраняются локально. Удаление папки из списка сохраняет файлы на диске. Запрос превью передаёт номер набора на серверы osu! и может использовать браузерный кеш.
-
-## English
-
-Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe). The unsigned app extracts components only once per build to %LOCALAPPDATA%\\Beatloop\\releases and loads a local library cache on subsequent launches. Use the folder button to add stable's Songs directory or the lazer directory containing client.realm and files. New beatmaps are indexed automatically after import. Click a song to play. Choose HT (0.75×), DT (1.5×) or NC (1.5× with raised pitch and optional synchronized drums). Open settings with the sliders icon and select English, Русский or 日本語. Use Shortcuts to change bindings or disable global shortcuts. Ctrl + Alt + 1, 2, 3 or 4 sets HT, normal speed, DT or NC. Ctrl + Alt + M toggles the floating mini player. Ctrl + Alt + B toggles the taskbar capsule. Ctrl + Alt + L returns to your library.
-
-Open **Profile → Find a player** to search public lists without signing in. **My profile** always shows your own listening stats. To confirm your account, use **Sign in with osu!**. Sign in directly on osu.ppy.sh in an isolated window. The player verifies your session, obtains your ID and name from the home page and clears temporary site data. A personal OAuth client is optional via Privacy and connections if the site blocks embedded sign-in. No shared secret, external app server or analytics. **Privacy and connections** lists network destinations. Sign out to delete the snapshot. Version 0.8 public links require verification after upgrading.
-
-Use **Cover / Storyboard** above the artwork to play supported local visual events and videos. In mini mode, use the film and image icons to switch backgrounds. Click the large cover and select **Save original** to copy the local beatmap image at full resolution. In the mini player, click the artwork to switch views and drag the top edge to move the window. Controls fade after 1.6 seconds outside the mini player. Hover to bring them back. Only map-provided visuals are supported. Some game-specific effects and video codecs are unsupported. The capsule only appears on a visible taskbar with sufficient space.
-
-Create a playlist in **Playlists**, use **+** to find songs, or use the list icon on any track. **Profile** also shows listening time, weekly activity and your top tracks. A play counts after 30 seconds or half of a short song. Previews do not count.
-
-Browse OWC by year, round and mod. Each edition has its own cover and playlist. Local maps play in full. Other maps play short previews when available. Click the download arrow to fetch a single map from an official tournament pack (2023–2026), or open the map on osu! and import a downloaded .osz file. The player keeps its own copies in `%APPDATA%\beatloop\OWC`.
-
-## Исходный код
-
-| Папка | Содержимое |
+| Settings | Storyboard only |
 | --- | --- |
-| [src](src) | Окно плеера, интерфейс, библиотека треков и капсула на панели задач |
-| [src/assets](src/assets) | Значок приложения и курсоры |
-| [scripts](scripts) | Сборка EXE, загрузчик и определение положения панели Windows |
-| [tests](tests) | Тесты и генератор тестовой базы lazer |
+| ![Mini player preferences](docs/settings.png) | ![Scene with no text or buttons](docs/clean.png) |
 
-### Источники данных
+## Taskbar capsule
 
-[Каталог](src/owc.json) создан из таблиц [osu! World Cup](https://osu.ppy.sh/wiki/en/Tournaments/OWC) и [Bespoke music](https://osu.ppy.sh/wiki/en/Community/Bespoke_music). Авторы — участники [osu! wiki](https://github.com/ppy/osu-wiki), лицензия [CC BY-NC 4.0](https://github.com/ppy/osu-wiki/blob/master/LICENCE.md). Данные преобразованы в JSON, объединены по ID, дополнены номерами слотов и метками оригинальных песен. Команда `npm run sync:owc` заново собирает каталог из исходных таблиц. [Обложки OWC](src/assets/owc) включены без изменения изображения, файлы названы по годам. Источники — [страницы OWC в osu! wiki](https://github.com/ppy/osu-wiki/tree/master/wiki/Tournaments/OWC) и общие баннеры [2020](https://github.com/ppy/osu-wiki/blob/master/wiki/shared/news/banners/OWC_2020_banner.jpg) и [2021](https://github.com/ppy/osu-wiki/blob/master/wiki/shared/news/2021-09-16-osu-world-cup-2021-registrations-now-open/owc-2021-banner.jpg). Права на оформление принадлежат авторам osu! World Cup. Музыка и обложки самих карт в комплект не входят.
+Click **Capsule** or press **Ctrl + Alt + B**. Click the artwork to return to the library or the moving bars to open the mini player. Click the speaker to show or hide the volume slider. The mouse wheel also adjusts volume.
 
-## Сборка
+| Playback | Volume |
+| --- | --- |
+| ![Playback capsule](docs/capsule.png) | ![Volume slider](docs/volume.png) |
 
-Выполняйте команды в корне репозитория. Нужны Windows x64, Node.js 24, npm, tar.exe и компилятор csc.exe из .NET Framework 4.8. Для Realm нужен нативный модуль realm.node. При отключённых установочных скриптах разрешите установку Realm и Electron.
+The capsule sits to the left of the system tray on the primary Windows taskbar. It hides when the taskbar is covered, hidden or too crowded. Right-click the tray icon to keep only the capsule on screen.
+
+## Music and maps
+
+- **Playlists** lets you create a list and add songs with **+**. Use the heart on a track to add it to Favorites.
+- **Cover / Storyboard** appears for maps with local visual events and matching files. Click the scene to enlarge it, then press Esc to return. Some gameplay effects and video codecs are unsupported. Click the large cover and choose **Save original** to copy the full-resolution image.
+- **OWC** groups tournament pools by year, round and mod. Local maps play in full. Other songs may have a short preview. Use the download arrow for supported official packs or open the map on osu! and import its .osz file.
+- **HT** slows playback to 0.75×. **DT** plays at 1.5×. **NC** adds a pitch change and optional drums at 1.5×. The tournament mod filter only selects maps.
+
+![OWC year selection and the storyboard for absolute by nuphory](docs/owc.png)
+
+## Shortcuts
+
+Change bindings or turn off global shortcuts in **Settings → Shortcuts**.
+
+| Default | Action |
+| --- | --- |
+| Ctrl + Alt + Space | Play or pause |
+| Ctrl + Alt + ← / → | Previous or next song |
+| Ctrl + Alt + 1 / 2 / 3 / 4 | HT / 1× / DT / NC |
+| Ctrl + Alt + M / B / L | Mini player / capsule / library |
+
+## Profile and privacy
+
+**Profile → My profile** shows your listening time, weekly activity and most played songs. **Find a player** lets you browse public favorites and most played maps without linking an account.
+
+**Sign in with osu!** opens osu.ppy.sh in an isolated window. The player checks your session, reads your account ID and username, then clears temporary site data. Sign out to delete the encrypted profile snapshot. Personal OAuth credentials are only needed for the optional external-browser fallback.
+
+**Privacy and connections** lists network destinations. Public searches, artwork, previews and downloads contact osu! services. The player has no analytics or separate account server. It reads stable files or a temporary copy of the lazer database. Local settings use the original `beatloop` data folder so updates keep your preferences.
+
+## Build from source
+
+On Windows x64, install Node.js 24 and npm. The portable build uses tar.exe and the .NET Framework 4.8 C# compiler. Allow Realm's native module and Electron to install.
 
 ```sh
 npm ci
@@ -177,4 +89,10 @@ npm start
 npm run portable
 ```
 
-Переносимая сборка будет в `dist/portable/osu-wave.exe`. Команда `npm run pack` отдельно собирает папку `dist/osu-wave` для разработки. Неофициальный проект, не связан с командой osu!. MIT распространяется на код osu!wave. Права на музыку, изображения и зависимости принадлежат их владельцам.
+The portable binary is written to `dist/portable/osu-wave.exe`. Use `npm run pack` for the unpacked app.
+
+## Credits
+
+An unofficial project by [tohrumeow](https://osu.ppy.sh/users/12764986). The [MIT license](LICENSE) covers the player code. Music, map visuals and third-party assets belong to their creators. Screenshots feature [nuphory — absolute](https://osu.ppy.sh/beatmapsets/2665952). No songs are bundled.
+
+Tournament data comes from [osu! World Cup](https://osu.ppy.sh/wiki/en/Tournaments/OWC) and [Bespoke music](https://osu.ppy.sh/wiki/en/Community/Bespoke_music) by [osu! wiki contributors](https://github.com/ppy/osu-wiki), licensed under [CC BY-NC 4.0](https://github.com/ppy/osu-wiki/blob/master/LICENCE.md). Tables are converted to JSON, joined by ID and annotated with slots and original songs. [Artwork sources and conversion details](README.ru.md#источники-данных).

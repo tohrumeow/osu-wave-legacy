@@ -69,7 +69,7 @@
       <div class="ornaments"></div>
       <button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button>
     </div>
-    <div id="idleTitle" aria-hidden="true"></div>
+    <div id="idleTitle" class="miniLabel" aria-hidden="true"><span></span><small></small></div>
     <div id="caption">
       <div class="details">
         <h1 id="title">osu!wave</h1>
@@ -207,7 +207,7 @@
   <button class="exit" data-icon="close" title="Закрыть"></button>
   <h2>Настройки</h2>
   <label>Язык<select id="lang"><option value="ru">Русский</option><option value="en">English</option><option value="ja">日本語</option></select></label>
-  <div class="tabs"><button class="active" id="lookTab">Оформление</button><button id="keyTab">Горячие клавиши</button></div>
+  <div class="tabs"><button class="active" id="lookTab">Оформление</button><button id="miniTab">Мини-плеер</button><button id="keyTab">Горячие клавиши</button></div>
   <div id="lookPane">
   <label>Плеер на панели задач<input id="taskbar" type="checkbox" checked></label>
   <label>Курсор osu!wave<input id="customCursor" type="checkbox" checked></label>
@@ -216,6 +216,18 @@
   <label>Зернистость<input type="range" min="0" max="100" id="grain" value="48"></label>
   <label>Пиксельный фон<input type="range" min="0" max="100" id="dots" value="55"></label>
   <button id="defaults">По умолчанию</button>
+  </div>
+  <div id="miniPane" hidden>
+    <div id="miniSample"><img alt=""><div class="miniLabel"><span></span><small></small></div></div>
+    <label>Скрывать кнопки<input id="miniAuto" type="checkbox"></label>
+    <label>Задержка<input id="miniDelay" type="range" min="0" max="10" step=".1"><output id="delayValue" for="miniDelay"></output></label>
+    <label>Название и исполнитель<input id="miniText" type="checkbox"></label>
+    <label>Положение<select id="miniPosition">
+      <option value="bottom-center">Снизу по центру</option><option value="bottom-left">Снизу слева</option><option value="bottom-right">Снизу справа</option>
+      <option value="top-center">Сверху по центру</option><option value="top-left">Сверху слева</option><option value="top-right">Сверху справа</option>
+    </select></label>
+    <label>Непрозрачность<input id="miniOpacity" type="range" min="0" max="100"><output id="opacityValue" for="miniOpacity"></output></label>
+    <button id="miniDefaults">По умолчанию</button>
   </div>
   <div id="keyPane" hidden>
     <label>Работают в фоне<input id="global" type="checkbox"></label>
