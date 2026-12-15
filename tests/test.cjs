@@ -459,3 +459,25 @@ test('only map events with available media enable visuals, regardless of tournam
   fs.writeFileSync(path.join(dir,'SB','Art.png'),'image')
   assert.equal(await get({...track,setId:1},false),true)
 })
+test('cover export preserves exact bytes from extensionless lazer files and rejects other sources',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-cover-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const {save,format}=require('../src/cover.cjs')
+  const src=path.join(dir,'hash'),dst=path.join(dir,'saved.png')
+  const cover=require('node:url').pathToFileURL(src).href
+  const track={artist:'Artist',title:'Title / Test',cover}
+  const bytes=Buffer.from('89504e470d0a1a0a0000000d49484452','hex')
+  fs.writeFileSync(src,bytes)
+  assert.equal(await save(track,cover,(name,ext)=>{
+    assert.equal(ext,'png')
+    assert.equal(name,'Artist - Title _ Test - cover.png')
+    return dst
+  }),'saved')
+  assert.deepEqual(fs.readFileSync(dst),bytes)
+  assert.equal(await save(track,cover,()=>undefined),'cancel')
+  assert.equal(await save(track,cover+'other',()=>assert.fail()),'error')
+  assert.equal(await save(track,cover,()=>dst+'.exe'),'error')
+  assert.equal(format(Buffer.from('ffd8ffe0','hex')),'jpg')
+  assert.equal(format(Buffer.from('RIFF1234WEBP')),'webp')
+  assert.equal(format(Buffer.from('invalid')),undefined)
+})

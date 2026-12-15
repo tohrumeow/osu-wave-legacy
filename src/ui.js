@@ -282,7 +282,7 @@ document.querySelector('#web form').onsubmit=async e=>{
 function caption(){
   visuals.track(current)
   nightcore.track(current?.map)
-  $('title').textContent=$('title').title=current?.title||'osu!wave'
+  $('idleTitle').textContent=$('title').textContent=$('title').title=current?.title||'osu!wave'
   $('artist').textContent=$('artist').title=current?.artist||tr('Выберите трек')
   themes.setTrack(current)
 }

@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('player',{
   catalogue:()=>ipc.invoke('catalogue'),
   profile:key=>ipc.invoke('profile',key),
   identity:(action,value)=>ipc.invoke('identity',action,value),
+  saveCover:(audio,cover)=>ipc.invoke('save-cover',audio,cover),
   story:(audio,load)=>ipc.invoke('story',audio,load),
   map:(action,id)=>ipc.invoke('map',action,id),
   preview:id=>ipc.invoke('preview',id),

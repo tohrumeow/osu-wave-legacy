@@ -59,6 +59,18 @@ ipcMain.handle('identity',async(event,action,value)=>{
   try{return await identity(action,value)}
   catch{return {error:'failed'}}
 })
+ipcMain.handle('save-cover',async(event,audio,cover)=>{
+  if(!trusted(event))return 'error'
+  try{
+    return await require('./cover.cjs').save(libraryIndex.get(audio),cover,async(name,ext)=>{
+      const result=await dialog.showSaveDialog(win,{
+        title:tr('Сохранить оригинал'),defaultPath:join(app.getPath('pictures'),name),
+        filters:[{name:ext.toUpperCase(),extensions:[ext]}]
+      })
+      if(!result.canceled)return result.filePath
+    })
+  }catch{return 'error'}
+})
 ipcMain.handle('story',async(event,audio,load)=>{
   if(!trusted(event)||!libraryIndex.has(audio))return
   try{return await require('./story-files.cjs').get(libraryIndex.get(audio),load===true)}

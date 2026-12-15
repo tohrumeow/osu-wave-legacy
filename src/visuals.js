@@ -150,6 +150,7 @@ const visuals=(()=>{
     $('skipScene').onclick=()=>$('flashWarning').close()
     $('flashWarning').onclose=()=>{if(!active&&scene)reset()}
     $('stageView').onclick=()=>{
+      if(screenSmall.matches)return display(false)
       $('sceneView').append(canvas)
       $('sceneView').showModal()
     }

@@ -69,6 +69,7 @@
       <div class="ornaments"></div>
       <button id="dismiss" data-win="hide" data-icon="close" title="Скрыть в трей"></button>
     </div>
+    <div id="idleTitle" aria-hidden="true"></div>
     <div id="caption">
       <div class="details">
         <h1 id="title">osu!wave</h1>
@@ -223,7 +224,8 @@
     <button id="resetKeys">По умолчанию</button>
   </div>
 </dialog>
-<dialog id="coverView"><button class="exit" data-icon="close" title="Закрыть"></button><img id="wideCover" alt="Фон карты"></dialog>
+<dialog id="coverView"><button class="exit" data-icon="close" title="Закрыть"></button><img id="wideCover" alt="Фон карты">
+  <button id="saveCover" data-icon="down" hidden>Сохранить оригинал</button><span id="coverStatus" role="status" hidden></span></dialog>
 <dialog id="folders">
   <button class="exit" data-icon="close" title="Закрыть"></button>
   <h2>Папки с картами</h2>

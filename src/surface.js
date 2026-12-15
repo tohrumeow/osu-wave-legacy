@@ -68,12 +68,32 @@ const surface=(()=>{
     }
   }
   new ResizeObserver(dither).observe(field)
+  let viewed
   el('sleeve').onclick=()=>{
-    if(!el('image').naturalWidth || innerWidth<=600)return
+    if(innerWidth<=600){
+      if(!el('artModes').hidden)el('artLive').click()
+      return
+    }
+    if(!el('image').naturalWidth)return
+    viewed=current
+    el('saveCover').hidden=!viewed?.cover?.startsWith('file:')||viewed.cover!==el('image').src
+    el('coverStatus').hidden=true
     el('wideCover').src=el('image').src
     el('coverView').showModal()
   }
   el('coverView').onclick=()=>el('coverView').close()
+  el('saveCover').onclick=async event=>{
+    event.stopPropagation()
+    const button=el('saveCover'),status=el('coverStatus')
+    button.disabled=true
+    status.hidden=true
+    try{
+      const result=await player.saveCover(viewed.audio,viewed.cover).catch(()=>'error')
+      if(result==='cancel')return
+      status.textContent=tr(result==='saved'?'Оригинал сохранён':'Не удалось сохранить обложку')
+      status.hidden=false
+    }finally{button.disabled=false}
+  }
 
   let peaks,operation,decoder
   function draw(){

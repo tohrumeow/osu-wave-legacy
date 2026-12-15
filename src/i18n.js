@@ -61,6 +61,9 @@ Nightcore · ×1,5 с повышением тона|Nightcore · ×1.5 with high
 Медиа и карты|Media and beatmaps|メディアとマップ
 a.ppy.sh и assets.ppy.sh отдают аватары и обложки, b.ppy.sh — превью, packs.ppy.sh — карты. Серверы видят ваш IP и запрошенные ресурсы. Изображения могут остаться в кэше.|a.ppy.sh and assets.ppy.sh serve images, b.ppy.sh serves previews and packs.ppy.sh serves maps. These servers receive your IP and resource requests. Images may be cached.|画像は a.ppy.sh と assets.ppy.sh、試聴は b.ppy.sh、マップは packs.ppy.sh を使用します。サーバーに IP とリクエストが送信され、画像がキャッシュされることがあります。
 Политика конфиденциальности osu!|osu! privacy policy|osu! プライバシーポリシー
+Сохранить оригинал|Save original|元の画像を保存
+Оригинал сохранён|Original saved|画像を保存しました
+Не удалось сохранить обложку|Could not save artwork|画像を保存できませんでした
 Обложка|Cover|ジャケット
 Сториборд|Storyboard|ストーリーボード
 Развернуть сториборд|Expand storyboard|ストーリーボードを拡大

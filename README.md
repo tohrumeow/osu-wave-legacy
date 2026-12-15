@@ -1,20 +1,42 @@
-# <img src="src/assets/wave.svg" alt="" width="34"> osu!wave
+![osu!wave · Music from your osu! beatmaps · Created by tohrumeow](docs/banner.svg)
 
-Неофициальный локальный плеер для osu!stable и osu!lazer на Windows x64. Работает без запуска игры и входа в аккаунт.
+**[Скачать для Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe)**　·　[Все версии](https://github.com/tohrumeow/beatloop/releases)　·　[English](#english)　·　[Автор — tohrumeow](https://osu.ppy.sh/users/12764986)
 
-**[Скачать osu!wave для Windows x64](https://github.com/tohrumeow/beatloop/releases/latest/download/osu-wave.exe)** · [English](#english)
+**osu!wave** собирает музыку из osu!stable и osu!lazer в одну библиотеку. Слушайте полные треки из скачанных карт, собирайте плейлисты и смотрите сториборды без запуска игры. Вход в аккаунт необязателен.
 
-1. Скачайте `osu-wave.exe` по ссылке выше или откройте [последний выпуск](https://github.com/tohrumeow/beatloop/releases/latest) и выберите этот файл в разделе Assets.
-2. Запустите EXE двойным щелчком. Установка и отдельная папка рядом с файлом не нужны. Сборка без цифровой подписи.
-3. Интерфейс по умолчанию на английском. Для смены языка нажмите значок с ползунками рядом с Themes и выберите Русский. Если библиотека пуста, нажмите Folders и укажите папку с картами osu!.
+## Первый запуск
 
-Музыка и карты в комплект не входят. При первом запуске каждой версии плеер распаковывает компоненты в `%LOCALAPPDATA%\Beatloop\releases`. При следующих запусках распаковка не нужна.
+1. Скачайте **osu-wave.exe** и запустите двойным щелчком. На странице релиза файл лежит в разделе **Assets**. Устанавливать Node.js или скачивать исходники для прослушивания не нужно.
+2. Дождитесь поиска карт. Если список пуст, нажмите **Folders** и выберите папку из таблицы ниже. Отдельную карту можно открыть кнопкой **.osz**.
+3. Найдите песню по названию, исполнителю или мапперу и нажмите на строку. **Пробел** ставит трек на паузу. Щелчок по звуковой волне перематывает его.
+4. Чтобы включить русский язык, нажмите значок с ползунками рядом с **Themes** и выберите **Русский**.
+
+| Версия игры | Какую папку выбрать |
+| --- | --- |
+| osu!stable | `Songs` или папку игры. Обычно это `%LOCALAPPDATA%\osu!\Songs` |
+| osu!lazer | Папку с `client.realm` и `files`. Обычно это `%APPDATA%\osu` |
+
+При обновлении закройте старую версию через значок в трее и замените EXE. Сборка без цифровой подписи. Первый запуск каждой версии занимает больше времени из-за распаковки в `%LOCALAPPDATA%\Beatloop\releases`. Музыка и карты в комплект не входят.
+
+## Частые действия
+
+| Что хочется сделать | Где нажать |
+| --- | --- |
+| Сохранить фон карты | В большом окне нажмите на обложку → **Save original**. Выберите папку. Для онлайн-превью нужен локальный файл карты |
+| Показать сториборд | **Storyboard** над обложкой. Если в карте нет доступной сцены, переключатель скрыт |
+| Убрать кнопки с мини-плеера | Уведите мышь на 1,6 секунды. Наведите её на окно, чтобы вернуть управление |
+| Сменить фон мини-плеера | Нажмите на картинку или значок справа. Перетащите окно за верхнюю полоску |
+| Оставить музыку на панели задач | **Capsule** или **Ctrl + Alt + B**. Для скрытия основного окна выберите «Оставить только капсулу» в трее |
+| Найти турнирную карту | **OWC** → год → этап → мод. Без локальной карты доступно только опубликованное превью |
+| Создать плейлист | **Playlists** → **New playlist**. Добавляйте треки кнопкой со списком и плюсом |
+
+[Профиль](#профиль-и-плейлисты) · [Моды](#скорость) · [Горячие клавиши](#язык-и-горячие-клавиши) · [Приватность](#данные-и-подключения) · [Сборка](#сборка)
 
 ## Библиотека
 
 - При первом запуске плеер проверяет `%APPDATA%\osu` и `%LOCALAPPDATA%\osu!\Songs`. Кнопка папки добавляет другие расположения. Для stable выберите Songs или корневую папку игры, для lazer — каталог с client.realm и files. Плеер следит за подключёнными папками в фоне. После импорта в osu! подождите несколько секунд. При массовом импорте обработка может занять больше времени. Нажмите `.osz`, чтобы импортировать отдельную карту прямо в плеер. Кнопка ↻ запускает полную проверку вручную.
 - Начните вводить название, исполнителя или имя маппера. Нажмите на трек, чтобы играть по текущему списку. Сердечко добавляет в любимые. Пробел переключает паузу.
-- В основном окне «Мини-плеер» открывает окно поверх остальных приложений. Перетаскивайте его за обложку. Кнопка списка возвращает библиотеку.
+- В основном окне «Мини-плеер» открывает окно поверх остальных приложений. Перетаскивайте его за верхнюю часть окна. Кнопка списка возвращает библиотеку.
 - С началом воспроизведения у часов появляется капсула. Она остаётся доступной на паузе, в библиотеке и рядом с мини-плеером. Кнопка «Капсула» с овальным значком показывает или скрывает её независимо от основного окна. Розовый цвет показывает, что капсула включена. Чтобы оставить только её, выберите «Оставить только капсулу» в меню трея. Она располагается поверх свободного места на основной панели Windows, слева от системных значков. При скрытой панели, недостатке места или поверх полноэкранной игры капсула скрывается. При появлении панели и свободного места она возвращается.
 - Чтобы убрать капсулу, щёлкните по ней правой кнопкой и выберите «Скрыть с панели задач» или нажмите прямо по ней колёсиком. Воспроизведение продолжится. Вернуть её можно через меню значка у часов, настройку «Оформление → Плеер на панели задач» или кнопку «Капсула». Выбор сохраняется после перезапуска.
 - Нажмите на обложку в капсуле, чтобы вернуть библиотеку. Индикатор рядом открывает мини-плеер. Наведите мышь на обложку, чтобы увидеть название. Нажмите на динамик, чтобы открыть ползунок громкости. Он останется открытым до следующего нажатия на динамик, даже если увести курсор или сменить трек. Колёсико меняет громкость в обоих режимах. Правая кнопка мыши открывает меню. В узком режиме часть кнопок доступна через меню.
@@ -87,7 +109,7 @@
 
 ## Оформление
 
-Кнопка с ползунками рядом с «Темы» открывает настройки курсора, вращения пластинки, зернистости и пиксельного фона. Сдвиньте ползунок влево до конца, чтобы выключить соответствующий эффект. Нажмите на обложку для просмотра исходного фона карты.
+Кнопка с ползунками рядом с «Темы» открывает настройки курсора, вращения пластинки, зернистости и пиксельного фона. Сдвиньте ползунок влево до конца, чтобы выключить соответствующий эффект. Нажмите на обложку для просмотра исходного фона карты. Кнопка «Сохранить оригинал» копирует файл с диска в выбранную папку без обрезки, изменения размера или повторного сжатия.
 
 Для перемотки нажмите на нужный участок звуковой волны или перетащите указатель. Волна вычисляется на компьютере. Для онлайн-превью, файлов свыше 32 МиБ, треков длиннее 20 минут и при недоступном декодере отображается обычная шкала.
 
@@ -125,7 +147,7 @@ Download and run [osu-wave.exe for Windows x64](https://github.com/tohrumeow/bea
 
 Open **Profile → Find a player** to search public lists without signing in. **My profile** always shows your own listening stats. To confirm your account, use **Sign in with osu!**. Sign in directly on osu.ppy.sh in an isolated window. The player verifies your session, obtains your ID and name from the home page and clears temporary site data. A personal OAuth client is optional via Privacy and connections if the site blocks embedded sign-in. No shared secret, external app server or analytics. **Privacy and connections** lists network destinations. Sign out to delete the snapshot. Version 0.8 public links require verification after upgrading.
 
-Use **Cover / Storyboard** above the artwork to play supported local visual events and videos. In mini mode, use the film and image icons to switch backgrounds. Controls fade after 1.6 seconds outside the mini player. Hover to bring them back. Only map-provided visuals are supported. Some game-specific effects and video codecs are unsupported. The capsule only appears on a visible taskbar with sufficient space.
+Use **Cover / Storyboard** above the artwork to play supported local visual events and videos. In mini mode, use the film and image icons to switch backgrounds. Click the large cover and select **Save original** to copy the local beatmap image at full resolution. In the mini player, click the artwork to switch views and drag the top edge to move the window. Controls fade after 1.6 seconds outside the mini player. Hover to bring them back. Only map-provided visuals are supported. Some game-specific effects and video codecs are unsupported. The capsule only appears on a visible taskbar with sufficient space.
 
 Create a playlist in **Playlists**, use **+** to find songs, or use the list icon on any track. **Profile** also shows listening time, weekly activity and your top tracks. A play counts after 30 seconds or half of a short song. Previews do not count.
 
